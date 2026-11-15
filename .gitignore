@@ -1,3 +1,4 @@
+# ===== 通用 Java 忽略规则（仓库初始提交） =====
 # Compiled class file
 *.class
 
@@ -22,3 +23,19 @@
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+
+# ===== 本项目骨架 =====
+target/
+!.mvn/wrapper/maven-wrapper.jar
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+node_modules/
+dist/
+logs/
+.DS_Store
+.env
+.env.local
+.env.*.local

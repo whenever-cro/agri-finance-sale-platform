@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rongxiaotong.mapper.RepaymentMapper">
+
+    <!-- 还款计划表（repayment_plan）基础映射；其余业务 SQL 按《详细设计报告》补充 -->
+    <resultMap id="BaseResultMap" type="com.rongxiaotong.entity.RepaymentPlan">
+        <id column="plan_id" property="planId"/>
+        <result column="loan_id" property="loanId"/>
+        <result column="period_no" property="periodNo"/>
+        <result column="due_date" property="dueDate"/>
+        <result column="principal" property="principal"/>
+        <result column="interest" property="interest"/>
+        <result column="total" property="total"/>
+        <result column="repay_status" property="repayStatus"/>
+        <result column="repay_time" property="repayTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">`plan_id`, `loan_id`, `period_no`, `due_date`, `principal`, `interest`, `total`, `repay_status`, `repay_time`</sql>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM `repayment_plan` WHERE `plan_id` = #{id}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM `repayment_plan`
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="planId">
+        INSERT INTO `repayment_plan` (`plan_id`, `loan_id`, `period_no`, `due_date`, `principal`, `interest`, `total`, `repay_status`, `repay_time`)
+        VALUES (#{planId}, #{loanId}, #{periodNo}, #{dueDate}, #{principal}, #{interest}, #{total}, #{repayStatus}, #{repayTime})
+    </insert>
+
+    <update id="updateById">
+        UPDATE `repayment_plan`
+        SET `loan_id` = #{loanId}, `period_no` = #{periodNo}, `due_date` = #{dueDate}, `principal` = #{principal}, `interest` = #{interest}, `total` = #{total}, `repay_status` = #{repayStatus}, `repay_time` = #{repayTime}
+        WHERE `plan_id` = #{planId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `repayment_plan` WHERE `plan_id` = #{id}
+    </delete>
+
+</mapper>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rongxiaotong.mapper.CartMapper">
+
+    <!-- 购物车表（cart）基础映射；其余业务 SQL 按《详细设计报告》补充 -->
+    <resultMap id="BaseResultMap" type="com.rongxiaotong.entity.Cart">
+        <id column="cart_id" property="cartId"/>
+        <result column="buyer_id" property="buyerId"/>
+        <result column="goods_id" property="goodsId"/>
+        <result column="quantity" property="quantity"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">`cart_id`, `buyer_id`, `goods_id`, `quantity`, `create_time`, `update_time`</sql>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM `cart` WHERE `cart_id` = #{id}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM `cart`
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="cartId">
+        INSERT INTO `cart` (`cart_id`, `buyer_id`, `goods_id`, `quantity`, `create_time`, `update_time`)
+        VALUES (#{cartId}, #{buyerId}, #{goodsId}, #{quantity}, #{createTime}, #{updateTime})
+    </insert>
+
+    <update id="updateById">
+        UPDATE `cart`
+        SET `buyer_id` = #{buyerId}, `goods_id` = #{goodsId}, `quantity` = #{quantity}, `create_time` = #{createTime}, `update_time` = #{updateTime}
+        WHERE `cart_id` = #{cartId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `cart` WHERE `cart_id` = #{id}
+    </delete>
+
+</mapper>

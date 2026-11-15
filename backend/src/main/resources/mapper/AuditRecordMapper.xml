@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rongxiaotong.mapper.AuditRecordMapper">
+
+    <!-- 审核记录表（audit_record）基础映射；其余业务 SQL 按《详细设计报告》补充 -->
+    <resultMap id="BaseResultMap" type="com.rongxiaotong.entity.AuditRecord">
+        <id column="audit_id" property="auditId"/>
+        <result column="apply_id" property="applyId"/>
+        <result column="auditor_id" property="auditorId"/>
+        <result column="result" property="result"/>
+        <result column="opinion" property="opinion"/>
+        <result column="risk_snapshot" property="riskSnapshot"/>
+        <result column="audit_time" property="auditTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">`audit_id`, `apply_id`, `auditor_id`, `result`, `opinion`, `risk_snapshot`, `audit_time`</sql>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM `audit_record` WHERE `audit_id` = #{id}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM `audit_record`
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="auditId">
+        INSERT INTO `audit_record` (`audit_id`, `apply_id`, `auditor_id`, `result`, `opinion`, `risk_snapshot`, `audit_time`)
+        VALUES (#{auditId}, #{applyId}, #{auditorId}, #{result}, #{opinion}, #{riskSnapshot}, #{auditTime})
+    </insert>
+
+    <update id="updateById">
+        UPDATE `audit_record`
+        SET `apply_id` = #{applyId}, `auditor_id` = #{auditorId}, `result` = #{result}, `opinion` = #{opinion}, `risk_snapshot` = #{riskSnapshot}, `audit_time` = #{auditTime}
+        WHERE `audit_id` = #{auditId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `audit_record` WHERE `audit_id` = #{id}
+    </delete>
+
+</mapper>

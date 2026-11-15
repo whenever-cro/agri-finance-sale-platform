@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rongxiaotong.mapper.PurchaseMapper">
+
+    <!-- 采购需求表（purchase_demand）基础映射；其余业务 SQL 按《详细设计报告》补充 -->
+    <resultMap id="BaseResultMap" type="com.rongxiaotong.entity.PurchaseDemand">
+        <id column="demand_id" property="demandId"/>
+        <result column="buyer_id" property="buyerId"/>
+        <result column="category" property="category"/>
+        <result column="quantity" property="quantity"/>
+        <result column="unit" property="unit"/>
+        <result column="price" property="price"/>
+        <result column="region" property="region"/>
+        <result column="deadline" property="deadline"/>
+        <result column="description" property="description"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">`demand_id`, `buyer_id`, `category`, `quantity`, `unit`, `price`, `region`, `deadline`, `description`, `status`, `create_time`</sql>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM `purchase_demand` WHERE `demand_id` = #{id}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM `purchase_demand`
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="demandId">
+        INSERT INTO `purchase_demand` (`demand_id`, `buyer_id`, `category`, `quantity`, `unit`, `price`, `region`, `deadline`, `description`, `status`, `create_time`)
+        VALUES (#{demandId}, #{buyerId}, #{category}, #{quantity}, #{unit}, #{price}, #{region}, #{deadline}, #{description}, #{status}, #{createTime})
+    </insert>
+
+    <update id="updateById">
+        UPDATE `purchase_demand`
+        SET `buyer_id` = #{buyerId}, `category` = #{category}, `quantity` = #{quantity}, `unit` = #{unit}, `price` = #{price}, `region` = #{region}, `deadline` = #{deadline}, `description` = #{description}, `status` = #{status}, `create_time` = #{createTime}
+        WHERE `demand_id` = #{demandId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `purchase_demand` WHERE `demand_id` = #{id}
+    </delete>
+
+</mapper>

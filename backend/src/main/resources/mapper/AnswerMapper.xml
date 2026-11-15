@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rongxiaotong.mapper.AnswerMapper">
+
+    <!-- 回复表（answer）基础映射；其余业务 SQL 按《详细设计报告》补充 -->
+    <resultMap id="BaseResultMap" type="com.rongxiaotong.entity.Answer">
+        <id column="answer_id" property="answerId"/>
+        <result column="question_id" property="questionId"/>
+        <result column="responder_id" property="responderId"/>
+        <result column="content" property="content"/>
+        <result column="parent_id" property="parentId"/>
+        <result column="is_expert" property="isExpert"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">`answer_id`, `question_id`, `responder_id`, `content`, `parent_id`, `is_expert`, `create_time`</sql>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM `answer` WHERE `answer_id` = #{id}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM `answer`
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="answerId">
+        INSERT INTO `answer` (`answer_id`, `question_id`, `responder_id`, `content`, `parent_id`, `is_expert`, `create_time`)
+        VALUES (#{answerId}, #{questionId}, #{responderId}, #{content}, #{parentId}, #{isExpert}, #{createTime})
+    </insert>
+
+    <update id="updateById">
+        UPDATE `answer`
+        SET `question_id` = #{questionId}, `responder_id` = #{responderId}, `content` = #{content}, `parent_id` = #{parentId}, `is_expert` = #{isExpert}, `create_time` = #{createTime}
+        WHERE `answer_id` = #{answerId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `answer` WHERE `answer_id` = #{id}
+    </delete>
+
+</mapper>

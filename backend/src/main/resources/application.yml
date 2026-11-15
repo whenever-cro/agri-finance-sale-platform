@@ -1,0 +1,50 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /
+spring:
+  application:
+    name: rongxiaotong-backend
+  profiles:
+    active: dev
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+    default-property-inclusion: non_null
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/rongxiaotong?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:root}
+    hikari:
+      minimum-idle: 2
+      maximum-pool-size: 10
+      connection-timeout: 30000
+      # -1：启动时不强制连接数据库，便于先导入 IDEA 查看/运行框架
+      initialization-fail-timeout: -1
+  redis:
+    host: localhost
+    port: 6379
+    database: 0
+    timeout: 3s
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 20MB
+
+mybatis:
+  mapper-locations: classpath:mapper/**/*.xml
+  type-aliases-package: com.rongxiaotong.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    call-setters-on-nulls: true
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+
+rongxiaotong:
+  jwt:
+    secret: ${JWT_SECRET:rongxiaotong-course-project-jwt-secret-key-2026-please-change}
+    expiration: 86400000
+  project:
+    version: 1.0.0-SNAPSHOT
+    name: 融销通
+    modules: 融资服务,销售服务,农技服务,用户与权限,系统管理

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rongxiaotong.mapper.OrderMapper">
+
+    <!-- 订单表（shop_order）基础映射；其余业务 SQL 按《详细设计报告》补充 -->
+    <resultMap id="BaseResultMap" type="com.rongxiaotong.entity.ShopOrder">
+        <id column="order_id" property="orderId"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="buyer_id" property="buyerId"/>
+        <result column="seller_id" property="sellerId"/>
+        <result column="total_amount" property="totalAmount"/>
+        <result column="pay_amount" property="payAmount"/>
+        <result column="address" property="address"/>
+        <result column="status" property="status"/>
+        <result column="pay_time" property="payTime"/>
+        <result column="accept_time" property="acceptTime"/>
+        <result column="ship_time" property="shipTime"/>
+        <result column="finish_time" property="finishTime"/>
+        <result column="logistics_company" property="logisticsCompany"/>
+        <result column="tracking_no" property="trackingNo"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">`order_id`, `order_no`, `buyer_id`, `seller_id`, `total_amount`, `pay_amount`, `address`, `status`, `pay_time`, `accept_time`, `ship_time`, `finish_time`, `logistics_company`, `tracking_no`, `create_time`</sql>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM `shop_order` WHERE `order_id` = #{id}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM `shop_order`
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="orderId">
+        INSERT INTO `shop_order` (`order_id`, `order_no`, `buyer_id`, `seller_id`, `total_amount`, `pay_amount`, `address`, `status`, `pay_time`, `accept_time`, `ship_time`, `finish_time`, `logistics_company`, `tracking_no`, `create_time`)
+        VALUES (#{orderId}, #{orderNo}, #{buyerId}, #{sellerId}, #{totalAmount}, #{payAmount}, #{address}, #{status}, #{payTime}, #{acceptTime}, #{shipTime}, #{finishTime}, #{logisticsCompany}, #{trackingNo}, #{createTime})
+    </insert>
+
+    <update id="updateById">
+        UPDATE `shop_order`
+        SET `order_no` = #{orderNo}, `buyer_id` = #{buyerId}, `seller_id` = #{sellerId}, `total_amount` = #{totalAmount}, `pay_amount` = #{payAmount}, `address` = #{address}, `status` = #{status}, `pay_time` = #{payTime}, `accept_time` = #{acceptTime}, `ship_time` = #{shipTime}, `finish_time` = #{finishTime}, `logistics_company` = #{logisticsCompany}, `tracking_no` = #{trackingNo}, `create_time` = #{createTime}
+        WHERE `order_id` = #{orderId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `shop_order` WHERE `order_id` = #{id}
+    </delete>
+
+</mapper>

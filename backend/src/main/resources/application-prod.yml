@@ -1,0 +1,20 @@
+# 生产环境：全部敏感配置通过环境变量注入
+spring:
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/rongxiaotong?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=true
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:}
+  redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PASSWORD:}
+
+rongxiaotong:
+  jwt:
+    secret: ${JWT_SECRET:please-set-a-32-bytes-long-secret-in-production}
+    expiration: 86400000
+
+logging:
+  level:
+    root: warn
+    com.rongxiaotong: info

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rongxiaotong.mapper.AppointmentMapper">
+
+    <!-- 预约表（appointment）基础映射；其余业务 SQL 按《详细设计报告》补充 -->
+    <resultMap id="BaseResultMap" type="com.rongxiaotong.entity.Appointment">
+        <id column="appointment_id" property="appointmentId"/>
+        <result column="farmer_id" property="farmerId"/>
+        <result column="expert_id" property="expertId"/>
+        <result column="appoint_time" property="appointTime"/>
+        <result column="topic" property="topic"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">`appointment_id`, `farmer_id`, `expert_id`, `appoint_time`, `topic`, `status`, `create_time`</sql>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM `appointment` WHERE `appointment_id` = #{id}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM `appointment`
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="appointmentId">
+        INSERT INTO `appointment` (`appointment_id`, `farmer_id`, `expert_id`, `appoint_time`, `topic`, `status`, `create_time`)
+        VALUES (#{appointmentId}, #{farmerId}, #{expertId}, #{appointTime}, #{topic}, #{status}, #{createTime})
+    </insert>
+
+    <update id="updateById">
+        UPDATE `appointment`
+        SET `farmer_id` = #{farmerId}, `expert_id` = #{expertId}, `appoint_time` = #{appointTime}, `topic` = #{topic}, `status` = #{status}, `create_time` = #{createTime}
+        WHERE `appointment_id` = #{appointmentId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `appointment` WHERE `appointment_id` = #{id}
+    </delete>
+
+</mapper>

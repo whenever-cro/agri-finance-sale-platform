@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rongxiaotong.mapper.FinanceApplyMapper">
+
+    <!-- 融资申请表（finance_apply）基础映射；其余业务 SQL 按《详细设计报告》补充 -->
+    <resultMap id="BaseResultMap" type="com.rongxiaotong.entity.FinanceApply">
+        <id column="apply_id" property="applyId"/>
+        <result column="farmer_id" property="farmerId"/>
+        <result column="amount" property="amount"/>
+        <result column="purpose" property="purpose"/>
+        <result column="term" property="term"/>
+        <result column="repay_source" property="repaySource"/>
+        <result column="group_id" property="groupId"/>
+        <result column="credit_score" property="creditScore"/>
+        <result column="credit_limit" property="creditLimit"/>
+        <result column="status" property="status"/>
+        <result column="submit_time" property="submitTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">`apply_id`, `farmer_id`, `amount`, `purpose`, `term`, `repay_source`, `group_id`, `credit_score`, `credit_limit`, `status`, `submit_time`, `update_time`</sql>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM `finance_apply` WHERE `apply_id` = #{id}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM `finance_apply`
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="applyId">
+        INSERT INTO `finance_apply` (`apply_id`, `farmer_id`, `amount`, `purpose`, `term`, `repay_source`, `group_id`, `credit_score`, `credit_limit`, `status`, `submit_time`, `update_time`)
+        VALUES (#{applyId}, #{farmerId}, #{amount}, #{purpose}, #{term}, #{repaySource}, #{groupId}, #{creditScore}, #{creditLimit}, #{status}, #{submitTime}, #{updateTime})
+    </insert>
+
+    <update id="updateById">
+        UPDATE `finance_apply`
+        SET `farmer_id` = #{farmerId}, `amount` = #{amount}, `purpose` = #{purpose}, `term` = #{term}, `repay_source` = #{repaySource}, `group_id` = #{groupId}, `credit_score` = #{creditScore}, `credit_limit` = #{creditLimit}, `status` = #{status}, `submit_time` = #{submitTime}, `update_time` = #{updateTime}
+        WHERE `apply_id` = #{applyId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `finance_apply` WHERE `apply_id` = #{id}
+    </delete>
+
+</mapper>

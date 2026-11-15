@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rongxiaotong.mapper.LoanOrderMapper">
+
+    <!-- 融资订单表（loan_order）基础映射；其余业务 SQL 按《详细设计报告》补充 -->
+    <resultMap id="BaseResultMap" type="com.rongxiaotong.entity.LoanOrder">
+        <id column="loan_id" property="loanId"/>
+        <result column="apply_id" property="applyId"/>
+        <result column="investor_id" property="investorId"/>
+        <result column="loan_amount" property="loanAmount"/>
+        <result column="interest_rate" property="interestRate"/>
+        <result column="term" property="term"/>
+        <result column="disburse_channel" property="disburseChannel"/>
+        <result column="disburse_time" property="disburseTime"/>
+        <result column="track_status" property="trackStatus"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">`loan_id`, `apply_id`, `investor_id`, `loan_amount`, `interest_rate`, `term`, `disburse_channel`, `disburse_time`, `track_status`, `status`, `create_time`</sql>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM `loan_order` WHERE `loan_id` = #{id}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM `loan_order`
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="loanId">
+        INSERT INTO `loan_order` (`loan_id`, `apply_id`, `investor_id`, `loan_amount`, `interest_rate`, `term`, `disburse_channel`, `disburse_time`, `track_status`, `status`, `create_time`)
+        VALUES (#{loanId}, #{applyId}, #{investorId}, #{loanAmount}, #{interestRate}, #{term}, #{disburseChannel}, #{disburseTime}, #{trackStatus}, #{status}, #{createTime})
+    </insert>
+
+    <update id="updateById">
+        UPDATE `loan_order`
+        SET `apply_id` = #{applyId}, `investor_id` = #{investorId}, `loan_amount` = #{loanAmount}, `interest_rate` = #{interestRate}, `term` = #{term}, `disburse_channel` = #{disburseChannel}, `disburse_time` = #{disburseTime}, `track_status` = #{trackStatus}, `status` = #{status}, `create_time` = #{createTime}
+        WHERE `loan_id` = #{loanId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `loan_order` WHERE `loan_id` = #{id}
+    </delete>
+
+</mapper>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rongxiaotong.mapper.UserMapper">
+
+    <!-- 用户表（sys_user）基础映射；其余业务 SQL 按《详细设计报告》补充 -->
+    <resultMap id="BaseResultMap" type="com.rongxiaotong.entity.SysUser">
+        <id column="user_id" property="userId"/>
+        <result column="username" property="username"/>
+        <result column="password" property="password"/>
+        <result column="role" property="role"/>
+        <result column="real_name" property="realName"/>
+        <result column="phone" property="phone"/>
+        <result column="id_card" property="idCard"/>
+        <result column="region" property="region"/>
+        <result column="scale_level" property="scaleLevel"/>
+        <result column="verify_status" property="verifyStatus"/>
+        <result column="status" property="status"/>
+        <result column="avatar" property="avatar"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">`user_id`, `username`, `password`, `role`, `real_name`, `phone`, `id_card`, `region`, `scale_level`, `verify_status`, `status`, `avatar`, `created_at`, `updated_at`</sql>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM `sys_user` WHERE `user_id` = #{id}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM `sys_user`
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="userId">
+        INSERT INTO `sys_user` (`user_id`, `username`, `password`, `role`, `real_name`, `phone`, `id_card`, `region`, `scale_level`, `verify_status`, `status`, `avatar`, `created_at`, `updated_at`)
+        VALUES (#{userId}, #{username}, #{password}, #{role}, #{realName}, #{phone}, #{idCard}, #{region}, #{scaleLevel}, #{verifyStatus}, #{status}, #{avatar}, #{createdAt}, #{updatedAt})
+    </insert>
+
+    <update id="updateById">
+        UPDATE `sys_user`
+        SET `username` = #{username}, `password` = #{password}, `role` = #{role}, `real_name` = #{realName}, `phone` = #{phone}, `id_card` = #{idCard}, `region` = #{region}, `scale_level` = #{scaleLevel}, `verify_status` = #{verifyStatus}, `status` = #{status}, `avatar` = #{avatar}, `created_at` = #{createdAt}, `updated_at` = #{updatedAt}
+        WHERE `user_id` = #{userId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `sys_user` WHERE `user_id` = #{id}
+    </delete>
+
+</mapper>

@@ -1,0 +1,16 @@
+:root {
+  --rxt-primary: #2e7d5b;
+  --rxt-accent: #e8a23b;
+  --rxt-bg: #f5f7f6;
+}
+
+* { box-sizing: border-box; }
+html, body, #app { height: 100%; margin: 0; }
+body {
+  font-family: "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+  background: var(--rxt-bg);
+  color: #26332d;
+}
+.page-placeholder { padding: 24px; }
+.page-placeholder h2 { margin: 0 0 8px; color: var(--rxt-primary); }
+.page-placeholder .desc { color: #6c7a72; margin-bottom: 20px; }

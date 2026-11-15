@@ -1,0 +1,69 @@
+package com.rongxiaotong.controller;
+
+import com.rongxiaotong.common.Result;
+import com.rongxiaotong.service.GoodsService;
+import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.Resource;
+import java.util.Map;
+import com.rongxiaotong.dto.GoodsDTO;
+import com.rongxiaotong.security.RequireRole;
+import com.rongxiaotong.security.RoleEnum;
+
+
+/** Goods控制器 —— 由《概要设计说明书》2.3 分层组件汇总与 3.3 接口设计生成，共 6 个接口。 */
+@RestController
+@RequireRole({RoleEnum.FARMER})
+public class GoodsController {
+
+    @Resource
+    private GoodsService goodsService;
+
+    /**
+     * 商品发布接口 —— POST /api/goods（对应《概要设计说明书》3.3 接口清单）
+     */
+    @PostMapping("/api/goods")
+    public Result<Object> goods(@RequestBody(required = false) GoodsDTO body) {
+        return Result.ok(goodsService.goods(body));
+    }
+
+    /**
+     * 商品编辑接口 —— PUT /api/goods/{id}（对应《概要设计说明书》3.3 接口清单）
+     */
+    @PutMapping("/api/goods/{id}")
+    public Result<Object> updateGoods(@PathVariable("id") Long id, @RequestBody(required = false) Map<String, Object> body) {
+        return Result.ok(goodsService.updateGoods(id, body));
+    }
+
+    /**
+     * 商品上下架接口 —— PUT /api/goods/{id}/status（对应《概要设计说明书》3.3 接口清单）
+     */
+    @PutMapping("/api/goods/{id}/status")
+    public Result<Object> updateGoodsStatus(@PathVariable("id") Long id, @RequestBody(required = false) Map<String, Object> body) {
+        return Result.ok(goodsService.updateGoodsStatus(id, body));
+    }
+
+    /**
+     * 商品列表接口 —— GET /api/goods（对应《概要设计说明书》3.3 接口清单）
+     */
+    @GetMapping("/api/goods")
+    public Result<Object> listGoods(@RequestParam(required = false) Map<String, Object> query) {
+        return Result.ok(goodsService.listGoods(query));
+    }
+
+    /**
+     * 商品搜索接口 —— GET /api/goods/search（对应《概要设计说明书》3.3 接口清单）
+     */
+    @GetMapping("/api/goods/search")
+    public Result<Object> listGoodsSearch(@RequestParam(required = false) Map<String, Object> query) {
+        return Result.ok(goodsService.listGoodsSearch(query));
+    }
+
+    /**
+     * 商品详情接口 —— GET /api/goods/{id}（对应《概要设计说明书》3.3 接口清单）
+     */
+    @GetMapping("/api/goods/{id}")
+    public Result<Object> getGoods(@PathVariable("id") Long id, @RequestParam(required = false) Map<String, Object> query) {
+        return Result.ok(goodsService.getGoods(id, query));
+    }
+}

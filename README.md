@@ -1,2 +1,121 @@
-# agri-finance-sale-platform
+# 融销通 · 基于数字经济的农产品融销一体平台（项目框架）
+
+> 课程项目框架代码，依据 7 份项目文档（可行性研究报告、项目计划书、项目日程计划、
+> 软件需求规格说明书、概要设计说明书、详细设计报告、数据库设计说明书）1:1 落地生成。
+> 当前交付为**可导入 IntelliJ IDEA、可编译、可启动的项目骨架**，业务方法留有 `TODO` 标记。
+
+## 〇、项目简介
+
 本项目为基于数字经济的农产品融销一体平台研发。平台面向农户、消费者、金融审核员、平台管理员，实现农产品线上购销、订单管理、农产品溯源、供应链融资申请与信用审核、产销数据可视化等功能，将农产品交易与农业信贷服务融合，打造融销一体化服务系统。
+
+> 安全提示：配置文件中的 `root/root`、示例 JWT 密钥均为**本地开发默认值**，已支持环境变量覆盖。正式部署请设置 `MYSQL_USER`、`MYSQL_PASSWORD`、`REDIS_PASSWORD`、`JWT_SECRET`，切勿把真实口令提交到公开仓库。
+
+## 一、技术选型（与《概要设计说明书》2.2 一致）
+
+| 层次 | 选型 | 版本 |
+| --- | --- | --- |
+| 后端 | Java + Spring Boot + MyBatis | Java 8+ / Spring Boot 2.7.18 / MyBatis 3.5 |
+| 数据库 / 缓存 | MySQL 8.0 + Redis 6.0+ | utf8mb4 / InnoDB |
+| 鉴权 | JWT + RBAC + BCrypt | 无状态令牌、四类角色 |
+| 前端 | Vue 3 + Vue Router + Pinia + Element Plus + Vite | 前后端分离 |
+| 构建 / 部署 | Maven + Nginx | `/api` 反向代理到 8080 |
+
+## 二、目录结构
+
+```
+rongxiaotong/
+├── backend/                          # Spring Boot 后端（Maven 工程）
+│   ├── pom.xml
+│   └── src/main/
+│       ├── java/com/rongxiaotong/
+│       │   ├── RongXiaoTongApplication.java   # 启动类（@MapperScan）
+│       │   ├── common/               # Result / ResultCode / PageResult / 异常与全局处理
+│       │   ├── config/               # WebMvc(CORS+拦截器) / Redis / Jackson
+│       │   ├── security/             # JwtUtil / JwtInterceptor / UserContext / @RequireRole
+│       │   ├── enums/                # 角色与 16 类状态枚举（取值来自数据库设计说明书）
+│       │   ├── entity/               # 20 张表对应的 20 个实体类
+│       │   ├── dto/                  # 核心请求 DTO 与分页查询对象
+│       │   ├── mapper/               # 16 个 Mapper 接口
+│       │   ├── service/ + impl/      # 17 个服务接口与实现
+│       │   └── controller/           # 15 个业务控制器 + 1 个自检控制器，71 个 REST 接口
+│       └── resources/
+│           ├── application*.yml      # 数据源 / Redis / MyBatis / JWT 配置
+│           └── mapper/               # 16 个 Mapper XML（ResultMap + 基础 CRUD）
+├── frontend/                         # Vue3 + Vite 前端骨架（23 个页面占位）
+├── sql/
+│   ├── schema.sql                    # 20 张表 + 29 个索引（按数据库设计说明书生成）
+│   └── init-data.sql                 # 演示用公告 / 专家 / 知识文章
+├── docs/
+│   └── api-list.md                   # 71 个接口清单（按控制器分组）
+└── .gitignore
+```
+
+## 三、用 IntelliJ IDEA 打开（IDEA 2023.3.4）
+
+1. `File → Open…`，选择本目录 `rongxiaotong`（**不要只选 backend**）；
+2. 弹出的 Maven 导入提示选择 **Trust Project / Import Maven Projects**，等待依赖解析完成；
+3. `File → Project Structure → Project SDK` 选择 JDK 8 或 JDK 17（本机为 JDK 17，pom 按 Java 8 字节码编译）；
+4. 右键 `backend/src/main/java/com/rongxiaotong/RongXiaoTongApplication.java` → Run。
+   - 项目配置 `hikari.initialization-fail-timeout: -1`，**未安装 MySQL 时也能启动**，方便先查看框架结构；
+   - 启动后访问 `http://localhost:8080/api/meta` 与 `/api/health` 可立即验证框架运行。
+
+## 四、数据库与缓存（需要真实业务数据时）
+
+```sql
+CREATE DATABASE IF NOT EXISTS rongxiaotong
+  DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE rongxiaotong;
+SOURCE sql/schema.sql;       -- 20 张表 + 29 个索引
+SOURCE sql/init-data.sql;    -- 可选演示数据
+```
+
+修改 `backend/src/main/resources/application-dev.yml` 中的数据库账号密码；
+Redis 默认 `localhost:6379`，未启动时不影响启动，仅缓存相关功能不可用。
+
+## 五、启动与验证
+
+> 依赖说明：JWT 采用 JDK 原生 HmacSHA256 实现（`security/JwtUtil`），密码哈希采用 jBCrypt，
+> 无额外第三方库，因此**离线也能编译**：`mvn -o -DskipTests compile`。
+> 若 IDEA 在线导入时提示依赖解析失败，把 `backend/.mvn/settings.xml` 复制到 `~/.m2/settings.xml` 即可
+> （该文件把中央仓库镜像为本地缓存所使用的 `aliyunmaven` 仓库 ID）。
+
+```bash
+# 后端（或用 IDEA 直接运行启动类）
+cd backend
+mvn spring-boot:run
+
+# 前端（需 Node 18+）
+cd frontend
+npm install
+npm run dev          # http://localhost:5173，/api 代理到 8080
+```
+
+- `GET /api/meta` → 返回框架版本、模块、表数量、接口数量等元信息；
+- `GET /api/health` → 健康检查；
+- `POST /api/auth/register`、`POST /api/auth/login` 为白名单接口；其余接口需在请求头带
+  `Authorization: Bearer <JWT>`；
+- 统一响应：`{ "code": 200, "message": "操作成功", "data": ..., "timestamp": ... }`。
+
+## 六、当前交付边界（重要）
+
+| 已完成 | 说明 |
+| --- | --- |
+| 项目骨架与构建配置 | Maven、多环境配置、启动类、IDEA 可直接导入 |
+| 数据层 | 20 实体 / 20 建表语句 / 29 索引 / 16 Mapper 接口 + XML（基础 CRUD 可用） |
+| 接口层 | 15 个业务 Controller（+1 自检）、71 个 REST 接口路径与 HTTP 方法、17 Service 接口 + 实现 |
+| 基础设施 | 统一响应、全局异常、JWT 拦截、RBAC 注解、Redis 模板、CORS、状态枚举 |
+| 前端骨架 | 路由、Axios 封装、Pinia 用户状态、23 个页面占位 |
+| 文档 | `docs/api-list.md` 接口清单、本 README |
+
+业务实现目前为**骨架占位**：Service 方法抛出 `NOT_IMPLEMENTED(501)`，由全局异常处理器转成统一响应，
+并在代码中标注 `TODO` 与对应需求编号。后续按模块逐一把 `TODO` 替换为业务逻辑即可。
+
+## 七、文档对照
+
+| 文档 | 落地位置 |
+| --- | --- |
+| 软件需求规格说明书 | 5 大模块 A~E、四类角色、接口路径 |
+| 概要设计说明书 | 分层结构、15 Controller / 17 Service / 16 Mapper、71 个 REST 接口、23 个前端页面 |
+| 详细设计报告 | 各模块输入输出、接口清单、页面路由 |
+| 数据库设计说明书 | `sql/schema.sql`、20 实体、16 Mapper、状态枚举、29 索引 |
+| 项目计划书 / 日程计划 / 可行性研究报告 | 技术栈版本、运行环境、模块划分与迭代顺序 |

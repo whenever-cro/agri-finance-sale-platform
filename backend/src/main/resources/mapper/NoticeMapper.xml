@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rongxiaotong.mapper.NoticeMapper">
+
+    <!-- 公告表（notice）基础映射；其余业务 SQL 按《详细设计报告》补充 -->
+    <resultMap id="BaseResultMap" type="com.rongxiaotong.entity.Notice">
+        <id column="notice_id" property="noticeId"/>
+        <result column="admin_id" property="adminId"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="status" property="status"/>
+        <result column="publish_time" property="publishTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">`notice_id`, `admin_id`, `title`, `content`, `status`, `publish_time`, `update_time`</sql>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM `notice` WHERE `notice_id` = #{id}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM `notice`
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="noticeId">
+        INSERT INTO `notice` (`notice_id`, `admin_id`, `title`, `content`, `status`, `publish_time`, `update_time`)
+        VALUES (#{noticeId}, #{adminId}, #{title}, #{content}, #{status}, #{publishTime}, #{updateTime})
+    </insert>
+
+    <update id="updateById">
+        UPDATE `notice`
+        SET `admin_id` = #{adminId}, `title` = #{title}, `content` = #{content}, `status` = #{status}, `publish_time` = #{publishTime}, `update_time` = #{updateTime}
+        WHERE `notice_id` = #{noticeId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `notice` WHERE `notice_id` = #{id}
+    </delete>
+
+</mapper>

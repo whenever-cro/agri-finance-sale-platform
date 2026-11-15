@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rongxiaotong.mapper.KnowledgeMapper">
+
+    <!-- 知识文章表（knowledge_article）基础映射；其余业务 SQL 按《详细设计报告》补充 -->
+    <resultMap id="BaseResultMap" type="com.rongxiaotong.entity.KnowledgeArticle">
+        <id column="article_id" property="articleId"/>
+        <result column="author_id" property="authorId"/>
+        <result column="title" property="title"/>
+        <result column="category" property="category"/>
+        <result column="content" property="content"/>
+        <result column="view_count" property="viewCount"/>
+        <result column="status" property="status"/>
+        <result column="publish_time" property="publishTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">`article_id`, `author_id`, `title`, `category`, `content`, `view_count`, `status`, `publish_time`, `update_time`</sql>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM `knowledge_article` WHERE `article_id` = #{id}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM `knowledge_article`
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="articleId">
+        INSERT INTO `knowledge_article` (`article_id`, `author_id`, `title`, `category`, `content`, `view_count`, `status`, `publish_time`, `update_time`)
+        VALUES (#{articleId}, #{authorId}, #{title}, #{category}, #{content}, #{viewCount}, #{status}, #{publishTime}, #{updateTime})
+    </insert>
+
+    <update id="updateById">
+        UPDATE `knowledge_article`
+        SET `author_id` = #{authorId}, `title` = #{title}, `category` = #{category}, `content` = #{content}, `view_count` = #{viewCount}, `status` = #{status}, `publish_time` = #{publishTime}, `update_time` = #{updateTime}
+        WHERE `article_id` = #{articleId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `knowledge_article` WHERE `article_id` = #{id}
+    </delete>
+
+</mapper>
