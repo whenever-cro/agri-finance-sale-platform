@@ -74,6 +74,52 @@ Redis 默认 `localhost:6379`，未启动时不影响启动，仅缓存相关功
 
 ## 五、启动与验证
 
+### 5.1 本机快速运行（Windows 实测步骤）
+
+启动顺序：**先建库 → 起后端（8080）→ 起前端（5173）**。
+
+```bash
+# ① 建库与初始化（只需做一次；mysql 命令不在 PATH 时写客户端完整路径）
+mysql -uroot -p -e "CREATE DATABASE IF NOT EXISTS rongxiaotong DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;"
+mysql -uroot -p rongxiaotong < sql/schema.sql
+mysql -uroot -p rongxiaotong < sql/init-data.sql    # 可选演示数据
+
+# ② 后端：数据库密码通过环境变量传入，不必改配置文件（也不要提交真实口令）
+export MYSQL_PASSWORD='你的MySQL密码'      # Git Bash；PowerShell 用 $env:MYSQL_PASSWORD='你的MySQL密码'
+cd backend && mvn spring-boot:run         # 依赖已缓存时可加 -o 离线运行
+
+# ③ 前端：另开一个终端
+cd frontend
+npm install --registry=https://registry.npmmirror.com
+npm run dev
+```
+
+浏览器打开 **http://localhost:5173**，后端接口为 **http://localhost:8080/api**；Vite 已把 `/api` 代理到 8080。
+
+| 验证点 | 预期结果 |
+| --- | --- |
+| `GET http://localhost:8080/api/meta` | `code:200`，返回模块数 / 20 张表 / 71 个接口等元信息 |
+| `GET http://localhost:8080/api/health` | `code:200`，`data.status = UP` |
+| `http://localhost:5173` | 显示后台布局与页面占位 |
+| `http://localhost:5173/api/meta` | 与直连 8080 结果一致（代理生效） |
+| 未登录访问 `/api/user/profile` | 响应体 `code:401 请先登录`（HTTP 状态仍为 200，统一 Result 包装） |
+
+**用 IDEA 运行时**：右键 `RongXiaoTongApplication` → `More Run/Debug → Modify Run Configuration…` →
+`Environment variables` 添加 `MYSQL_PASSWORD=你的MySQL密码`（可选 `JWT_SECRET=...`），再 Run。
+全局环境变量修改后需重启 IDEA 才会被继承，因此推荐直接写在运行配置里。
+
+常见问题：
+
+- **Vite 访问不到**：默认只监听 `localhost`（本机解析为 IPv6 `::1`），浏览器请用 `http://localhost:5173`；
+  用 `127.0.0.1` 可能连接失败，需要时以 `npm run dev -- --host 127.0.0.1` 启动。
+- **MySQL 版本不是 8.0**：`application*.yml` 的 `com.mysql.cj.jdbc.Driver` 与 8.0.33 驱动同样兼容 MySQL 9.x；
+  `mysql:mysql-connector-java:8.0.33` 是重定位坐标，实际加载 `com.mysql:mysql-connector-j:8.0.33`。
+- **没装 Redis / 数据库密码不对**：两者都不影响框架启动（Hikari 设了 `initialization-fail-timeout: -1`），
+  但涉及查询、缓存的业务功能不可用，请按上表配置环境变量。
+- **页面点不动、接口返回 501**：这是当前交付边界，Service 仍为 TODO 骨架，详见第六节。
+
+### 5.2 通用命令与响应约定
+
 > 依赖说明：JWT 采用 JDK 原生 HmacSHA256 实现（`security/JwtUtil`），密码哈希采用 jBCrypt，
 > 无额外第三方库，因此**离线也能编译**：`mvn -o -DskipTests compile`。
 > 若 IDEA 在线导入时提示依赖解析失败，把 `backend/.mvn/settings.xml` 复制到 `~/.m2/settings.xml` 即可
