@@ -38,4 +38,15 @@
         DELETE FROM `notice` WHERE `notice_id` = #{id}
     </delete>
 
+    <select id="selectPublished" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM `notice`
+        WHERE `status` = 1
+        ORDER BY `publish_time` DESC, `notice_id` DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countPublished" resultType="long">
+        SELECT COUNT(*) FROM `notice` WHERE `status` = 1
+    </select>
+
 </mapper>

@@ -4,7 +4,7 @@ import lombok.Data;
 
 import java.io.Serializable;
 
-/** GoodsDTO —— 对应《详细设计报告》输入项设计，字段可按需要继续补充校验注解。 */
+/** GoodsDTO —— 商品发布输入项（补充计量单位与产地，对应 goods 表字段）。 */
 @Data
 public class GoodsDTO implements Serializable {
 
@@ -27,5 +27,11 @@ public class GoodsDTO implements Serializable {
 
     /** 商品描述 */
     private String description;
+
+    /** 计量单位 */
+    private String unit;
+
+    /** 产地 */
+    private String region;
 
 }

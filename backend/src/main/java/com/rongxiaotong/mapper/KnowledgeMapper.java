@@ -12,6 +12,20 @@ public interface KnowledgeMapper {
 
     List<KnowledgeArticle> selectAll();
 
+    List<KnowledgeArticle> selectPage(@Param("category") String category,
+                                      @Param("keyword") String keyword,
+                                      @Param("status") Integer status,
+                                      @Param("offset") int offset,
+                                      @Param("size") int size);
+
+    long countPage(@Param("category") String category,
+                   @Param("keyword") String keyword,
+                   @Param("status") Integer status);
+
+    int incrementView(@Param("id") Long id);
+
+    List<String> selectCategories();
+
     int insert(KnowledgeArticle entity);
 
     int updateById(KnowledgeArticle entity);

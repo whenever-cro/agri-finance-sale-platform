@@ -45,4 +45,34 @@
         DELETE FROM `goods` WHERE `goods_id` = #{id}
     </delete>
 
+    <sql id="Page_Where">
+        <where>
+            <if test="status != null">AND `status` = #{status}</if>
+            <if test="sellerId != null">AND `seller_id` = #{sellerId}</if>
+            <if test="category != null and category != ''">AND `category` = #{category}</if>
+            <if test="keyword != null and keyword != ''">
+                AND (`name` LIKE CONCAT('%', #{keyword}, '%')
+                     OR `description` LIKE CONCAT('%', #{keyword}, '%')
+                     OR `region` LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM `goods`
+        <include refid="Page_Where"/>
+        ORDER BY
+        <choose>
+            <when test="'price_asc'.equals(orderBy)">`price` ASC, `goods_id` DESC</when>
+            <when test="'price_desc'.equals(orderBy)">`price` DESC, `goods_id` DESC</when>
+            <when test="'sales'.equals(orderBy)">`sales` DESC, `goods_id` DESC</when>
+            <otherwise>`create_time` DESC, `goods_id` DESC</otherwise>
+        </choose>
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countPage" resultType="long">
+        SELECT COUNT(*) FROM `goods` <include refid="Page_Where"/>
+    </select>
+
 </mapper>

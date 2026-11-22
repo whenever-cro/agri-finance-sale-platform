@@ -100,7 +100,7 @@ npm run dev
 | --- | --- |
 | `GET http://localhost:8080/api/meta` | `code:200`，返回模块数 / 20 张表 / 71 个接口等元信息 |
 | `GET http://localhost:8080/api/health` | `code:200`，`data.status = UP` |
-| `http://localhost:5173` | 显示后台布局与页面占位 |
+| `http://localhost:5173` | 登录后可见商城首页（公告 / 商品卡片 / 搜索分页）、商品详情、发布商品、知识中心等真实页面 |
 | `http://localhost:5173/api/meta` | 与直连 8080 结果一致（代理生效） |
 | 未登录访问 `/api/user/profile` | 响应体 `code:401 请先登录`（HTTP 状态仍为 200，统一 Result 包装） |
 
@@ -116,9 +116,22 @@ npm run dev
   `mysql:mysql-connector-java:8.0.33` 是重定位坐标，实际加载 `com.mysql:mysql-connector-j:8.0.33`。
 - **没装 Redis / 数据库密码不对**：两者都不影响框架启动（Hikari 设了 `initialization-fail-timeout: -1`），
   但涉及查询、缓存的业务功能不可用，请按上表配置环境变量。
-- **页面点不动、接口返回 501**：这是当前交付边界，Service 仍为 TODO 骨架，详见第六节。
+- **部分页面点不动、接口返回 501**：融资、订单、采购、问答等模块仍是 TODO 骨架，详见第六节；
+  商城与登录闭环已可完整使用。
+- **注册报 `Unknown column 'user_id'`**：若库中已存在旧版 `sys_user`（`id` / `role varchar` / `create_time`），
+  `CREATE TABLE IF NOT EXISTS` 会跳过它。先执行 `RENAME TABLE sys_user TO sys_user_legacy`（旧数据不丢），
+  再执行 `sql/schema.sql` 中该表的建表语句即可。本机已完成该迁移，旧表 5 行数据保存在 `sys_user_legacy`。
 
-### 5.2 通用命令与响应约定
+### 5.2 演示账号（本机数据库）
+
+| 账号 | 密码 | 角色 | 能做什么 |
+| --- | --- | --- | --- |
+| `farmer01` | `123456` | 农户 | 浏览商城、发布 / 编辑 / 上下架商品、实名认证、修改密码 |
+| `investor01` | `123456` | 投资方 | 浏览商城与文章（发布商品会返回 403） |
+
+也可在注册页新建账号；公告与知识文章来自 `sql/init-data.sql`，商品为登录后通过发布接口录入的演示数据。
+
+### 5.3 通用命令与响应约定
 
 > 依赖说明：JWT 采用 JDK 原生 HmacSHA256 实现（`security/JwtUtil`），密码哈希采用 jBCrypt，
 > 无额外第三方库，因此**离线也能编译**：`mvn -o -DskipTests compile`。
@@ -142,7 +155,22 @@ npm run dev          # http://localhost:5173，/api 代理到 8080
   `Authorization: Bearer <JWT>`；
 - 统一响应：`{ "code": 200, "message": "操作成功", "data": ..., "timestamp": ... }`。
 
-## 六、当前交付边界（重要）
+## 六、已实现功能与交付边界
+
+### 6.1 已落地的前后端功能（商城 + 登录闭环）
+
+| 模块 | 后端接口 | 前端页面 |
+| --- | --- | --- |
+| 用户与权限 | `POST /api/auth/register`、`/login`、`/logout`、`/refresh`；`GET/PUT /api/user/profile`；`POST /api/user/verify`；`PUT /api/user/password` | 登录、注册、个人中心（资料 / 实名认证 / 改密） |
+| 销售服务 | `POST/PUT /api/goods`、`PUT /api/goods/{id}/status`、`GET /api/goods`（分页 / 品类 / 排序）、`/search`、`/{id}` | 商城首页（公告 + 搜索 + 分页）、商品详情、商品发布 / 编辑 / 上下架 |
+| 系统管理 | `GET /api/notice` 分页；`POST/PUT/DELETE /api/notice`（仅管理员） | 商城首页公告条 |
+| 农技服务 | `GET /api/knowledge`（分页 / 分类 / 关键词）、`/categories`、`/{id}`（阅读量自增）；`POST /api/knowledge` | 知识中心列表、文章详情 |
+
+实现要点：BCrypt 加盐哈希、JWT 白名单鉴权、`@RequireRole` 限制写操作仅农户、
+Mapper 动态分页与白名单排序（无 SQL 注入）、身份证脱敏存储、统一 `Result` / `PageResult` 响应。
+端到端 29 项接口检查全部通过（注册 → 登录 → 发布 → 浏览 / 搜索 / 详情 → 文章 → 权限校验）。
+
+### 6.2 骨架已完成的部分
 
 | 已完成 | 说明 |
 | --- | --- |
@@ -153,8 +181,9 @@ npm run dev          # http://localhost:5173，/api 代理到 8080
 | 前端骨架 | 路由、Axios 封装、Pinia 用户状态、23 个页面占位 |
 | 文档 | `docs/api-list.md` 接口清单、本 README |
 
-业务实现目前为**骨架占位**：Service 方法抛出 `NOT_IMPLEMENTED(501)`，由全局异常处理器转成统一响应，
-并在代码中标注 `TODO` 与对应需求编号。后续按模块逐一把 `TODO` 替换为业务逻辑即可。
+其余业务（融资、订单、采购、问答、专家、预约、审核、放款、统计、管理后台）仍为**骨架占位**：
+Service 方法抛出 `NOT_IMPLEMENTED(501)`，由全局异常处理器转成统一响应，并保留 `TODO` 与需求编号；
+对应前端页面仍显示「页面骨架已生成」提示。后续按模块逐一把 `TODO` 替换为业务逻辑即可。
 
 ## 七、文档对照
 

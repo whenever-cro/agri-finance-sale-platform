@@ -12,6 +12,19 @@ public interface GoodsMapper {
 
     List<Goods> selectAll();
 
+    List<Goods> selectPage(@Param("keyword") String keyword,
+                           @Param("category") String category,
+                           @Param("status") Integer status,
+                           @Param("sellerId") Long sellerId,
+                           @Param("orderBy") String orderBy,
+                           @Param("offset") int offset,
+                           @Param("size") int size);
+
+    long countPage(@Param("keyword") String keyword,
+                   @Param("category") String category,
+                   @Param("status") Integer status,
+                   @Param("sellerId") Long sellerId);
+
     int insert(Goods entity);
 
     int updateById(Goods entity);

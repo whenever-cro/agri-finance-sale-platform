@@ -13,6 +13,7 @@
         <!-- 按角色显示菜单：RBAC 由后端 @RequireRole 同步保障 -->
         <el-menu :default-active="$route.path" router>
           <el-menu-item index="/mall">商城首页</el-menu-item>
+          <el-menu-item v-if="store.role === 1" index="/product/publish">发布商品</el-menu-item>
           <el-menu-item-group title="融资服务">
             <el-menu-item index="/loan/apply">融资申请</el-menu-item>
             <el-menu-item index="/loan/my">我的申请</el-menu-item>
@@ -46,13 +47,15 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '../store/user.js'
+import { logout as logoutApi } from '../api/modules/auth.js'
 
 const store = useUserStore()
 const router = useRouter()
 const roleMap = { 1: '农户', 2: '投资方', 3: '合作方', 9: '管理员' }
 const roleLabel = computed(() => roleMap[store.role] || '未登录')
 
-function logout() {
+async function logout() {
+  try { await logoutApi({}) } catch (e) { /* 无状态令牌，忽略服务端结果 */ }
   store.logout()
   router.push('/login')
 }

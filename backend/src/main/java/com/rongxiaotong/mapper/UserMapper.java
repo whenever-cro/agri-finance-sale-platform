@@ -10,6 +10,8 @@ public interface UserMapper {
 
     SysUser selectById(@Param("id") Long id);
 
+    SysUser selectByUsername(@Param("username") String username);
+
     List<SysUser> selectAll();
 
     int insert(SysUser entity);

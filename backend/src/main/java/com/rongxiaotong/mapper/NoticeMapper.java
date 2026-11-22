@@ -12,6 +12,10 @@ public interface NoticeMapper {
 
     List<Notice> selectAll();
 
+    List<Notice> selectPublished(@Param("offset") int offset, @Param("size") int size);
+
+    long countPublished();
+
     int insert(Notice entity);
 
     int updateById(Notice entity);

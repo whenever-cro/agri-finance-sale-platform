@@ -40,4 +40,35 @@
         DELETE FROM `knowledge_article` WHERE `article_id` = #{id}
     </delete>
 
+    <sql id="Page_Where">
+        <where>
+            <if test="status != null">AND `status` = #{status}</if>
+            <if test="category != null and category != ''">AND `category` = #{category}</if>
+            <if test="keyword != null and keyword != ''">
+                AND (`title` LIKE CONCAT('%', #{keyword}, '%')
+                     OR `content` LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM `knowledge_article`
+        <include refid="Page_Where"/>
+        ORDER BY `publish_time` DESC, `article_id` DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countPage" resultType="long">
+        SELECT COUNT(*) FROM `knowledge_article` <include refid="Page_Where"/>
+    </select>
+
+    <update id="incrementView">
+        UPDATE `knowledge_article` SET `view_count` = COALESCE(`view_count`, 0) + 1
+        WHERE `article_id` = #{id}
+    </update>
+
+    <select id="selectCategories" resultType="java.lang.String">
+        SELECT DISTINCT `category` FROM `knowledge_article` WHERE `status` = 1 ORDER BY `category`
+    </select>
+
 </mapper>

@@ -13,7 +13,6 @@ import com.rongxiaotong.security.RoleEnum;
 
 /** Goods控制器 —— 由《概要设计说明书》2.3 分层组件汇总与 3.3 接口设计生成，共 6 个接口。 */
 @RestController
-@RequireRole({RoleEnum.FARMER})
 public class GoodsController {
 
     @Resource
@@ -22,6 +21,7 @@ public class GoodsController {
     /**
      * 商品发布接口 —— POST /api/goods（对应《概要设计说明书》3.3 接口清单）
      */
+    @RequireRole({RoleEnum.FARMER})
     @PostMapping("/api/goods")
     public Result<Object> goods(@RequestBody(required = false) GoodsDTO body) {
         return Result.ok(goodsService.goods(body));
@@ -30,6 +30,7 @@ public class GoodsController {
     /**
      * 商品编辑接口 —— PUT /api/goods/{id}（对应《概要设计说明书》3.3 接口清单）
      */
+    @RequireRole({RoleEnum.FARMER})
     @PutMapping("/api/goods/{id}")
     public Result<Object> updateGoods(@PathVariable("id") Long id, @RequestBody(required = false) Map<String, Object> body) {
         return Result.ok(goodsService.updateGoods(id, body));
@@ -38,6 +39,7 @@ public class GoodsController {
     /**
      * 商品上下架接口 —— PUT /api/goods/{id}/status（对应《概要设计说明书》3.3 接口清单）
      */
+    @RequireRole({RoleEnum.FARMER})
     @PutMapping("/api/goods/{id}/status")
     public Result<Object> updateGoodsStatus(@PathVariable("id") Long id, @RequestBody(required = false) Map<String, Object> body) {
         return Result.ok(goodsService.updateGoodsStatus(id, body));
