@@ -108,8 +108,21 @@ npm run dev
 `Environment variables` 添加 `MYSQL_PASSWORD=你的MySQL密码`（可选 `JWT_SECRET=...`），再 Run。
 全局环境变量修改后需重启 IDEA 才会被继承，因此推荐直接写在运行配置里。
 
+> IDEA 打开的是 GitHub clone 出来的副本时，`.idea/` 里默认只有一个空根模块、Maven 从未导入，
+> 直接点运行会报 `找不到或无法加载主类`。本机已在该副本的 `.idea/` 预置两套共享运行配置：
+> **「融销通后端 8080（推荐·免导入）」**（Maven `spring-boot:run`，不依赖模块导入，选它点 ▶ 即可）
+> 和 **「融销通后端 8080（原生）」**（原生 Spring Boot 配置，需先 `File → Reload All from Disk`
+> 加载已补全的模块 iml）。改动 `.idea` 后若运行配置下拉框没刷新，执行一次 Reload 或关闭项目重开。
+
 常见问题：
 
+- **IDEA 报 `找不到或无法加载主类 com.rongxiaotong.RongXiaoTongApplication`**：
+  运行配置指向的模块没有源码根、编译输出和依赖（Maven 未导入时 `.idea` 只有空根模块），
+  Make 什么都没编译，classpath 里自然没有主类。最省事的解法是选上面「推荐·免导入」的
+  Maven 运行配置；或右键 `backend/pom.xml` → `Add as Maven Project`，导入后把运行配置的
+  `Use classpath of module` 换成 `rongxiaotong-backend`。本机副本的 iml 已手工补成可用状态：
+  源码根 `backend/src/main/java`、输出 `backend/target/classes`、以及 64 个运行时依赖 jar
+  （含 runtime scope 的 MySQL 驱动），Reload 后原生配置也能直接跑。
 - **Vite 访问不到**：默认只监听 `localhost`（本机解析为 IPv6 `::1`），浏览器请用 `http://localhost:5173`；
   用 `127.0.0.1` 可能连接失败，需要时以 `npm run dev -- --host 127.0.0.1` 启动。
 - **MySQL 版本不是 8.0**：`application*.yml` 的 `com.mysql.cj.jdbc.Driver` 与 8.0.33 驱动同样兼容 MySQL 9.x；
