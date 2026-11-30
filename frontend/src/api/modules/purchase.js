@@ -21,3 +21,12 @@ export function getPurchaseMatch(id, params) {
 export function respond(id, data) {
   return request({ url: `/purchase/${id}/respond`, method: 'post', data })
 }
+
+/** 报价列表 —— GET /api/purchase/{id}/responses */
+export function listResponses(id, params) {
+  return request({ url: `/purchase/${id}/responses`, method: 'get', params })
+}
+/** 采纳报价 —— PUT /api/purchase/{id}/responses/{responseId}/adopt */
+export function adoptResponse(id, responseId, data) {
+  return request({ url: `/purchase/${id}/responses/${responseId}/adopt`, method: 'put', data })
+}

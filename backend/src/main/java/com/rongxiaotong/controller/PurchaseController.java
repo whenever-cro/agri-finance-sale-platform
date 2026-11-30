@@ -12,7 +12,7 @@ import com.rongxiaotong.security.RoleEnum;
 
 /** Purchase控制器 —— 由《概要设计说明书》2.3 分层组件汇总与 3.3 接口设计生成，共 4 个接口。 */
 @RestController
-@RequireRole({RoleEnum.PARTNER, RoleEnum.FARMER})
+@RequireRole({RoleEnum.PARTNER, RoleEnum.FARMER, RoleEnum.ADMIN})
 public class PurchaseController {
 
     @Resource
@@ -48,5 +48,20 @@ public class PurchaseController {
     @PostMapping("/api/purchase/{id}/respond")
     public Result<Object> respond(@PathVariable("id") Long id, @RequestBody(required = false) Map<String, Object> body) {
         return Result.ok(purchaseService.respond(id, body));
+    }
+
+    /** 需求报价列表 —— GET /api/purchase/{id}/responses */
+    @GetMapping("/api/purchase/{id}/responses")
+    public Result<Object> listResponses(@PathVariable("id") Long id,
+                                        @RequestParam(required = false) Map<String, Object> query) {
+        return Result.ok(purchaseService.listResponses(id, query));
+    }
+
+    /** 采纳报价 —— PUT /api/purchase/{id}/responses/{responseId}/adopt */
+    @PutMapping("/api/purchase/{id}/responses/{responseId}/adopt")
+    public Result<Object> adoptResponse(@PathVariable("id") Long id,
+                                        @PathVariable("responseId") Long responseId,
+                                        @RequestBody(required = false) Map<String, Object> body) {
+        return Result.ok(purchaseService.adoptResponse(id, responseId, body));
     }
 }

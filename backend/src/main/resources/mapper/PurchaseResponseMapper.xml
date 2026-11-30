@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rongxiaotong.mapper.PurchaseResponseMapper">
+
+    <resultMap id="BaseResultMap" type="com.rongxiaotong.entity.PurchaseResponse">
+        <id column="response_id" property="responseId"/>
+        <result column="demand_id" property="demandId"/>
+        <result column="farmer_id" property="farmerId"/>
+        <result column="goods_id" property="goodsId"/>
+        <result column="price" property="price"/>
+        <result column="quantity" property="quantity"/>
+        <result column="note" property="note"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">`response_id`, `demand_id`, `farmer_id`, `goods_id`, `price`, `quantity`, `note`, `status`, `create_time`</sql>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM `purchase_response` WHERE `response_id` = #{id}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM `purchase_response` ORDER BY `create_time` DESC
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="responseId">
+        INSERT INTO `purchase_response` (`response_id`, `demand_id`, `farmer_id`, `goods_id`, `price`, `quantity`, `note`, `status`, `create_time`)
+        VALUES (#{responseId}, #{demandId}, #{farmerId}, #{goodsId}, #{price}, #{quantity}, #{note}, #{status}, #{createTime})
+    </insert>
+
+    <update id="updateById">
+        UPDATE `purchase_response`
+        SET `demand_id` = #{demandId}, `farmer_id` = #{farmerId}, `goods_id` = #{goodsId}, `price` = #{price}, `quantity` = #{quantity}, `note` = #{note}, `status` = #{status}, `create_time` = #{createTime}
+        WHERE `response_id` = #{responseId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `purchase_response` WHERE `response_id` = #{id}
+    </delete>
+
+</mapper>

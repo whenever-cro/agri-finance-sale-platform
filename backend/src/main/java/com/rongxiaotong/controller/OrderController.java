@@ -24,6 +24,23 @@ public class OrderController {
     }
 
     /**
+     * 购物车列表 —— GET /api/cart（页面展示所需）
+     */
+    @GetMapping("/api/cart")
+    public Result<Object> listCart(@RequestParam(required = false) Map<String, Object> query) {
+        return Result.ok(orderService.listCart(query));
+    }
+
+    /**
+     * 删除购物车条目 —— DELETE /api/cart/{id}
+     */
+    @DeleteMapping("/api/cart/{id}")
+    public Result<Object> deleteCart(@PathVariable("id") Long id,
+                                     @RequestBody(required = false) Map<String, Object> body) {
+        return Result.ok(orderService.deleteCart(id, body));
+    }
+
+    /**
      * 创建订单接口 —— POST /api/orders（对应《概要设计说明书》3.3 接口清单）
      */
     @PostMapping("/api/orders")

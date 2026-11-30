@@ -54,4 +54,11 @@ public class QuestionController {
     public Result<Object> listQuestionMy(@RequestParam(required = false) Map<String, Object> query) {
         return Result.ok(questionService.listQuestionMy(query));
     }
+
+    /** 问题详情（含回复列表）—— GET /api/question/{id} */
+    @GetMapping("/api/question/{id}")
+    public Result<Object> getQuestion(@PathVariable("id") Long id,
+                                      @RequestParam(required = false) Map<String, Object> query) {
+        return Result.ok(questionService.getQuestion(id, query));
+    }
 }

@@ -9,6 +9,12 @@ public interface OrderService {
     /** 加入购物车接口 —— POST /api/cart */
     Object cart(Map<String, Object> body);
 
+    /** 购物车列表 —— GET /api/cart（页面展示所需） */
+    Object listCart(Map<String, Object> query);
+
+    /** 删除购物车条目 —— DELETE /api/cart/{id}（页面操作所需） */
+    Object deleteCart(Long id, Map<String, Object> body);
+
     /** 创建订单接口 —— POST /api/orders */
     Object orders(OrderCreateDTO body);
 

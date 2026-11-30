@@ -33,7 +33,10 @@
               </div>
               <div class="g-name">{{ g.name }}</div>
               <div class="g-meta">{{ g.region || '产地待补充' }} · 销量 {{ g.sales || 0 }} · 库存 {{ g.stock }}</div>
-              <div class="g-price">¥ {{ g.price }} <span>/ {{ g.unit || '斤' }}</span></div>
+              <div class="g-bottom">
+                <div class="g-price">¥ {{ g.price }} <span>/ {{ g.unit || '斤' }}</span></div>
+                <el-button v-if="g.status !== 0" size="small" type="primary" plain @click.stop="quickAdd(g)">加入购物车</el-button>
+              </div>
             </el-card>
           </el-col>
         </el-row>
@@ -53,8 +56,10 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
 import { listGoods } from '../api/modules/goods.js'
 import { listNotice } from '../api/modules/notice.js'
+import { cart as addCartApi } from '../api/modules/order.js'
 import { useUserStore } from '../store/user.js'
 
 const router = useRouter()
@@ -81,6 +86,18 @@ async function load(page) {
   } finally {
     loading.value = false
   }
+}
+
+async function quickAdd(g) {
+  if (!store.token) {
+    ElMessage.warning('请先登录再购买')
+    router.push('/login')
+    return
+  }
+  try {
+    await addCartApi({ goodsId: g.goodsId, quantity: 1 })
+    ElMessage.success('已加入购物车：' + g.name)
+  } catch (e) { /* 统一错误提示 */ }
 }
 
 async function loadNotices() {
@@ -111,6 +128,7 @@ onMounted(() => {
 .cover-ph { height: 150px; display: flex; align-items: center; justify-content: center; background: #e8f1ea; color: #5b8a70; font-size: 18px; }
 .g-name { font-size: 15px; font-weight: 600; color: #26332d; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .g-meta { font-size: 12px; color: #8b978f; margin: 6px 0; }
+.g-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .g-price { color: #c0392b; font-size: 18px; font-weight: 600; }
 .g-price span { font-size: 12px; color: #8b978f; font-weight: 400; }
 </style>

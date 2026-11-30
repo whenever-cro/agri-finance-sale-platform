@@ -22,7 +22,9 @@ public class WebMvcConfig implements WebMvcConfigurer {
                 .addPathPatterns("/api/**")
                 .excludePathPatterns(
                         "/api/auth/login", "/api/auth/register",
-                        "/api/health", "/api/meta", "/error");
+                        "/api/health", "/api/meta", "/error",
+                        // 已上传的图片/资料需被 <img>、<a> 直接访问，浏览器不会带 Authorization 头
+                        "/api/files/**");
     }
 
     @Override

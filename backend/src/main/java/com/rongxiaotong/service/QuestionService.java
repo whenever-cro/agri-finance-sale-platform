@@ -20,4 +20,7 @@ public interface QuestionService {
 
     /** 我的提问接口 —— GET /api/question/my */
     Object listQuestionMy(Map<String, Object> query);
+
+    /** 问题详情（含回复列表）—— GET /api/question/{id} */
+    Object getQuestion(Long id, Map<String, Object> query);
 }

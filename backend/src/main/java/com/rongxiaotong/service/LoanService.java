@@ -16,4 +16,7 @@ public interface LoanService {
 
     /** 融资订单管理接口 —— GET /api/loan/admin/list */
     Object listAdminList(Map<String, Object> query);
+
+    /** 待放款申请列表 —— GET /api/loan/pending */
+    Object listPending(Map<String, Object> query);
 }

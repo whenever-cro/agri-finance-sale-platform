@@ -26,3 +26,8 @@ export function createFollowup(id, data) {
 export function listQuestionMy(params) {
   return request({ url: '/question/my', method: 'get', params })
 }
+
+/** 问题详情（含回复）—— GET /api/question/{id} */
+export function getQuestion(id, params) {
+  return request({ url: `/question/${id}`, method: 'get', params })
+}

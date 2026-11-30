@@ -10,28 +10,37 @@
     </el-header>
     <el-container>
       <el-aside width="220px" class="aside">
-        <!-- 按角色显示菜单：RBAC 由后端 @RequireRole 同步保障 -->
+        <!-- 按角色显示菜单：与后端 @RequireRole / BizUtil.requireRole 保持一致 -->
         <el-menu :default-active="$route.path" router>
           <el-menu-item index="/mall">商城首页</el-menu-item>
-          <el-menu-item v-if="store.role === 1" index="/product/publish">发布商品</el-menu-item>
+          <el-menu-item v-if="can([1])" index="/product/publish">发布商品</el-menu-item>
+
           <el-menu-item-group title="融资服务">
-            <el-menu-item index="/loan/apply">融资申请</el-menu-item>
-            <el-menu-item index="/loan/my">我的申请</el-menu-item>
-            <el-menu-item index="/loan/audit">融资审核</el-menu-item>
+            <el-menu-item v-if="can([1, 9])" index="/loan/apply">融资申请</el-menu-item>
+            <el-menu-item v-if="can([1, 9])" index="/loan/my">我的申请</el-menu-item>
+            <el-menu-item v-if="can([1, 9])" index="/loan/match">匹配结果</el-menu-item>
+            <el-menu-item v-if="can([2, 9])" index="/loan/audit">融资审核</el-menu-item>
+            <el-menu-item v-if="can([2, 9])" index="/loan/manage">放款管理</el-menu-item>
           </el-menu-item-group>
+
           <el-menu-item-group title="销售服务">
             <el-menu-item index="/order/list">我的订单</el-menu-item>
             <el-menu-item index="/cart">购物车</el-menu-item>
-            <el-menu-item index="/purchase">采购需求</el-menu-item>
+            <el-menu-item v-if="can([1, 9])" index="/order/manage">订单管理</el-menu-item>
+            <el-menu-item v-if="can([1, 3, 9])" index="/purchase">采购需求</el-menu-item>
+            <el-menu-item v-if="can([3, 9])" index="/purchase/publish">发布采购</el-menu-item>
           </el-menu-item-group>
+
           <el-menu-item-group title="农技服务">
             <el-menu-item index="/article">知识中心</el-menu-item>
             <el-menu-item index="/qa">专家问答</el-menu-item>
             <el-menu-item index="/expert">专家列表</el-menu-item>
+            <el-menu-item index="/appointment/book">预约咨询</el-menu-item>
           </el-menu-item-group>
+
           <el-menu-item-group title="系统">
             <el-menu-item index="/profile">个人中心</el-menu-item>
-            <el-menu-item index="/admin">管理后台</el-menu-item>
+            <el-menu-item v-if="can([9])" index="/admin">管理后台</el-menu-item>
           </el-menu-item-group>
         </el-menu>
       </el-aside>
@@ -53,6 +62,11 @@ const store = useUserStore()
 const router = useRouter()
 const roleMap = { 1: '农户', 2: '投资方', 3: '合作方', 9: '管理员' }
 const roleLabel = computed(() => roleMap[store.role] || '未登录')
+
+/** 菜单可见性：与后端 RBAC 角色保持一致，避免点到必然 403 的页面。 */
+function can(roles) {
+  return roles.includes(store.role)
+}
 
 async function logout() {
   try { await logoutApi({}) } catch (e) { /* 无状态令牌，忽略服务端结果 */ }

@@ -12,7 +12,7 @@ import com.rongxiaotong.security.RoleEnum;
 
 /** Match控制器 —— 由《概要设计说明书》2.3 分层组件汇总与 3.3 接口设计生成，共 4 个接口。 */
 @RestController
-@RequireRole({RoleEnum.FARMER})
+@RequireRole({RoleEnum.FARMER, RoleEnum.ADMIN})
 public class MatchController {
 
     @Resource

@@ -35,6 +35,8 @@ out/
 node_modules/
 dist/
 logs/
+uploads/
+backend/uploads/
 .DS_Store
 .env
 .env.local

@@ -1,15 +1,97 @@
 <template>
-  <div class="page-placeholder">
+  <div class="page">
     <el-card shadow="never">
-      <h2>采购需求发布页</h2>
-      <p class="desc">合作方填写品类、数量、价格发布采购需求</p>
-      <el-alert type="info" :closable="false" show-icon
-        title="页面骨架已生成，业务逻辑待实现（TODO）"
-        description="所属 销售服务模块 B；接口见 docs/api-list.md，调用 src/api/modules 下对应方法。" />
+      <template #header>
+        <div class="head">
+          <b>发布采购需求</b>
+          <el-button size="small" @click="router.push('/purchase')">返回列表</el-button>
+        </div>
+      </template>
+
+      <el-alert v-if="!canPublish" type="warning" :closable="false" show-icon style="margin-bottom:16px"
+        title="当前账号无发布权限"
+        description="采购需求发布接口仅允许合作方（角色 3）或管理员（角色 9）调用。" />
+
+      <el-form ref="formRef" :model="form" :rules="rules" label-width="120px" style="max-width:640px">
+        <el-form-item label="采购品类" prop="category">
+          <el-input v-model="form.category" placeholder="如：水稻、柑橘、蔬菜" />
+        </el-form-item>
+        <el-form-item label="采购数量" prop="quantity">
+          <el-input-number v-model="form.quantity" :min="0" :precision="2" style="width:100%" />
+        </el-form-item>
+        <el-form-item label="计量单位">
+          <el-input v-model="form.unit" placeholder="斤 / 公斤 / 吨" />
+        </el-form-item>
+        <el-form-item label="目标单价">
+          <el-input-number v-model="form.price" :min="0" :precision="2" style="width:100%" />
+        </el-form-item>
+        <el-form-item label="产地 / 区域">
+          <el-input v-model="form.region" placeholder="如：广西桂林" />
+        </el-form-item>
+        <el-form-item label="截止日期">
+          <el-date-picker v-model="form.deadline" type="date" value-format="YYYY-MM-DD"
+            placeholder="选择日期" style="width:100%" />
+        </el-form-item>
+        <el-form-item label="需求描述">
+          <el-input v-model="form.description" type="textarea" :rows="4" placeholder="品质要求、交付方式、结算方式等" />
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" :loading="submitting" :disabled="!canPublish" @click="submit">发布需求</el-button>
+          <el-button @click="reset">重置</el-button>
+        </el-form-item>
+      </el-form>
     </el-card>
   </div>
 </template>
 
 <script setup>
-// TODO 按《详细设计报告》实现表单、表格与交互；后端 Service 当前返回 501 待实现提示
+import { ref, reactive, computed } from 'vue'
+import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
+import { useUserStore } from '../store/user.js'
+import { purchase } from '../api/modules/purchase.js'
+
+const router = useRouter()
+const store = useUserStore()
+const canPublish = computed(() => store.role === 3 || store.role === 9)
+
+const formRef = ref()
+const submitting = ref(false)
+const empty = () => ({ category: '', quantity: 0, unit: '', price: 0, region: '', deadline: '', description: '' })
+const form = reactive(empty())
+const rules = {
+  category: [{ required: true, message: '请输入采购品类', trigger: 'blur' }],
+  quantity: [{ required: true, message: '请输入采购数量', trigger: 'blur' }]
+}
+
+async function submit() {
+  try {
+    await formRef.value.validate()
+  } catch (e) { return }
+  submitting.value = true
+  try {
+    const data = {
+      category: form.category,
+      quantity: form.quantity,
+      unit: form.unit,
+      price: form.price,
+      region: form.region,
+      description: form.description
+    }
+    if (form.deadline) data.deadline = form.deadline
+    const res = await purchase(data)
+    ElMessage.success('需求发布成功，编号 #' + res.data.demandId)
+    router.push('/purchase')
+  } catch (e) { /* 统一错误提示 */ } finally { submitting.value = false }
+}
+
+function reset() {
+  Object.assign(form, empty())
+  formRef.value && formRef.value.clearValidate()
+}
 </script>
+
+<style scoped>
+.page { padding: 20px; }
+.head { display: flex; justify-content: space-between; align-items: center; }
+</style>

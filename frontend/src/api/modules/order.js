@@ -46,3 +46,12 @@ export function updateOrdersConfirm(id, data) {
 export function listOrdersStats(params) {
   return request({ url: '/orders/stats', method: 'get', params })
 }
+
+/** 购物车列表 —— GET /api/cart */
+export function listCart(params) {
+  return request({ url: '/cart', method: 'get', params })
+}
+/** 删除购物车条目 —— DELETE /api/cart/{id} */
+export function deleteCart(id) {
+  return request({ url: `/cart/${id}`, method: 'delete' })
+}

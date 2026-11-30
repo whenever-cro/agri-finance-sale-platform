@@ -49,4 +49,10 @@ public class LoanController {
     public Result<Object> listAdminList(@RequestParam(required = false) Map<String, Object> query) {
         return Result.ok(loanService.listAdminList(query));
     }
+
+    /** 待放款申请列表（status=3）—— GET /api/loan/pending */
+    @GetMapping("/api/loan/pending")
+    public Result<Object> listPending(@RequestParam(required = false) Map<String, Object> query) {
+        return Result.ok(loanService.listPending(query));
+    }
 }

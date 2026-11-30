@@ -13,7 +13,7 @@ import com.rongxiaotong.security.RoleEnum;
 
 /** Finance控制器 —— 由《概要设计说明书》2.3 分层组件汇总与 3.3 接口设计生成，共 5 个接口。 */
 @RestController
-@RequireRole({RoleEnum.FARMER})
+@RequireRole({RoleEnum.FARMER, RoleEnum.ADMIN})
 public class FinanceController {
 
     @Resource

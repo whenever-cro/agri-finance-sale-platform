@@ -21,3 +21,8 @@ export function getLoanRepayment(applyId, params) {
 export function listAdminList(params) {
   return request({ url: '/loan/admin/list', method: 'get', params })
 }
+
+/** 待放款申请列表 —— GET /api/loan/pending */
+export function listLoanPending(params) {
+  return request({ url: '/loan/pending', method: 'get', params })
+}

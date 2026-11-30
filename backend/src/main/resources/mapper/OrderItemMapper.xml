@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rongxiaotong.mapper.OrderItemMapper">
+
+    <resultMap id="BaseResultMap" type="com.rongxiaotong.entity.OrderItem">
+        <id column="item_id" property="itemId"/>
+        <result column="order_id" property="orderId"/>
+        <result column="goods_id" property="goodsId"/>
+        <result column="goods_name" property="goodsName"/>
+        <result column="price" property="price"/>
+        <result column="quantity" property="quantity"/>
+        <result column="subtotal" property="subtotal"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">`item_id`, `order_id`, `goods_id`, `goods_name`, `price`, `quantity`, `subtotal`</sql>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM `order_item` WHERE `item_id` = #{id}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM `order_item`
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="itemId">
+        INSERT INTO `order_item` (`item_id`, `order_id`, `goods_id`, `goods_name`, `price`, `quantity`, `subtotal`)
+        VALUES (#{itemId}, #{orderId}, #{goodsId}, #{goodsName}, #{price}, #{quantity}, #{subtotal})
+    </insert>
+
+    <update id="updateById">
+        UPDATE `order_item`
+        SET `order_id` = #{orderId}, `goods_id` = #{goodsId}, `goods_name` = #{goodsName}, `price` = #{price}, `quantity` = #{quantity}, `subtotal` = #{subtotal}
+        WHERE `item_id` = #{itemId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `order_item` WHERE `item_id` = #{id}
+    </delete>
+
+</mapper>

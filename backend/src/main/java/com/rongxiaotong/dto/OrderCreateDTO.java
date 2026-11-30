@@ -19,4 +19,7 @@ public class OrderCreateDTO implements Serializable {
     /** 收货地址ID（预留） */
     private Long addressId;
 
+    /** 收货地址文本（前端下单时直接传入） */
+    private String address;
+
 }

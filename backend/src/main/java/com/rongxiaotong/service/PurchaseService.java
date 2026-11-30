@@ -16,4 +16,10 @@ public interface PurchaseService {
 
     /** 需求响应接口 —— POST /api/purchase/{id}/respond */
     Object respond(Long id, Map<String, Object> body);
+
+    /** 需求报价列表 —— GET /api/purchase/{id}/responses */
+    Object listResponses(Long id, Map<String, Object> query);
+
+    /** 采纳报价 —— PUT /api/purchase/{id}/responses/{responseId}/adopt */
+    Object adoptResponse(Long id, Long responseId, Map<String, Object> body);
 }

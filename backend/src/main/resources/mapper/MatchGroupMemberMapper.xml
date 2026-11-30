@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rongxiaotong.mapper.MatchGroupMemberMapper">
+
+    <resultMap id="BaseResultMap" type="com.rongxiaotong.entity.MatchGroupMember">
+        <id column="member_id" property="memberId"/>
+        <result column="group_id" property="groupId"/>
+        <result column="farmer_id" property="farmerId"/>
+        <result column="apply_id" property="applyId"/>
+        <result column="member_limit" property="memberLimit"/>
+        <result column="confirm_status" property="confirmStatus"/>
+        <result column="join_time" property="joinTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">`member_id`, `group_id`, `farmer_id`, `apply_id`, `member_limit`, `confirm_status`, `join_time`</sql>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM `match_group_member` WHERE `member_id` = #{id}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM `match_group_member`
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="memberId">
+        INSERT INTO `match_group_member` (`member_id`, `group_id`, `farmer_id`, `apply_id`, `member_limit`, `confirm_status`, `join_time`)
+        VALUES (#{memberId}, #{groupId}, #{farmerId}, #{applyId}, #{memberLimit}, #{confirmStatus}, #{joinTime})
+    </insert>
+
+    <update id="updateById">
+        UPDATE `match_group_member`
+        SET `group_id` = #{groupId}, `farmer_id` = #{farmerId}, `apply_id` = #{applyId}, `member_limit` = #{memberLimit}, `confirm_status` = #{confirmStatus}, `join_time` = #{joinTime}
+        WHERE `member_id` = #{memberId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `match_group_member` WHERE `member_id` = #{id}
+    </delete>
+
+</mapper>
