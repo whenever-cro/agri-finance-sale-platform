@@ -20,4 +20,7 @@ public interface FinanceService {
 
     /** 申请撤回接口 —— PUT /api/finance/{id}/withdraw */
     Object updateFinanceWithdraw(Long id, Map<String, Object> body);
+
+    /** 驳回 / 撤回后重新提交 —— POST /api/finance/{id}/resubmit */
+    Object resubmit(Long id, Map<String, Object> body);
 }

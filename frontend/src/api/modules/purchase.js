@@ -30,3 +30,8 @@ export function listResponses(id, params) {
 export function adoptResponse(id, responseId, data) {
   return request({ url: `/purchase/${id}/responses/${responseId}/adopt`, method: 'put', data })
 }
+
+/** 关闭采购需求 —— PUT /api/purchase/{id}/close */
+export function closePurchase(id) {
+  return request({ url: `/purchase/${id}/close`, method: 'put' })
+}

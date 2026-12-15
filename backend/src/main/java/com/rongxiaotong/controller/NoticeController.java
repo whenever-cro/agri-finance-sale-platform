@@ -31,6 +31,14 @@ public class NoticeController {
     }
 
     /**
+     * 管理端公告列表（含草稿 / 已下线）—— GET /api/notice/all（仅管理员）
+     */
+    @GetMapping("/api/notice/all")
+    public Result<Object> listAllNotices(@RequestParam(required = false) Map<String, Object> query) {
+        return Result.ok(noticeService.listAllNotices(query));
+    }
+
+    /**
      * 公告编辑接口 —— PUT /api/notice/{id}（对应《概要设计说明书》3.3 接口清单）
      */
     @PutMapping("/api/notice/{id}")

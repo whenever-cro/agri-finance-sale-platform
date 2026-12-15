@@ -31,3 +31,8 @@ export function listQuestionMy(params) {
 export function getQuestion(id, params) {
   return request({ url: `/question/${id}`, method: 'get', params })
 }
+
+/** 问题结贴（标记已解决）—— PUT /api/question/{id}/resolve */
+export function resolveQuestion(id) {
+  return request({ url: `/question/${id}/resolve`, method: 'put' })
+}

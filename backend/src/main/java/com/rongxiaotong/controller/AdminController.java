@@ -81,4 +81,28 @@ public class AdminController {
     public Result<Object> listAdminStats(@RequestParam(required = false) Map<String, Object> query) {
         return Result.ok(adminService.listAdminStats(query));
     }
+
+    /** 实名认证审核列表（农户 / 投资方 / 合作方）—— GET /api/admin/verify */
+    @GetMapping("/api/admin/verify")
+    public Result<Object> listAdminVerify(@RequestParam(required = false) Map<String, Object> query) {
+        return Result.ok(adminService.listAdminVerify(query));
+    }
+
+    /** 实名认证审核 —— PUT /api/admin/verify/{id}（result 2 通过 / 3 驳回） */
+    @PutMapping("/api/admin/verify/{id}")
+    public Result<Object> updateVerifyAudit(@PathVariable("id") Long id, @RequestBody(required = false) Map<String, Object> body) {
+        return Result.ok(adminService.updateVerifyAudit(id, body));
+    }
+
+    /** 专家管理列表 —— GET /api/admin/experts */
+    @GetMapping("/api/admin/experts")
+    public Result<Object> listAdminExperts(@RequestParam(required = false) Map<String, Object> query) {
+        return Result.ok(adminService.listAdminExperts(query));
+    }
+
+    /** 专家启用 / 停用 —— PUT /api/admin/experts/{id}/status（0 停用 / 1 启用） */
+    @PutMapping("/api/admin/experts/{id}/status")
+    public Result<Object> updateExpertStatus(@PathVariable("id") Long id, @RequestBody(required = false) Map<String, Object> body) {
+        return Result.ok(adminService.updateExpertStatus(id, body));
+    }
 }

@@ -22,4 +22,7 @@ public interface PurchaseService {
 
     /** 采纳报价 —— PUT /api/purchase/{id}/responses/{responseId}/adopt */
     Object adoptResponse(Long id, Long responseId, Map<String, Object> body);
+
+    /** 关闭采购需求 —— PUT /api/purchase/{id}/close */
+    Object closePurchase(Long id);
 }

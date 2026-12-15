@@ -74,6 +74,7 @@
           <p class="muted" style="margin:8px 0">提示：回复仅专家或提问人可提交；追问仅提问人可提交。</p>
           <el-button type="primary" :loading="replying" @click="doReply(false)">发表回复</el-button>
           <el-button :loading="replying" @click="doReply(true)">追问</el-button>
+          <el-button v-if="canResolve" type="success" plain @click="doResolve">标记已解决</el-button>
         </div>
       </template>
     </el-drawer>
@@ -81,10 +82,13 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
-import { question, listQuestion, listQuestionMy, getQuestion, answer, createFollowup } from '../api/modules/question.js'
+import { ref, reactive, computed, onMounted } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { question, listQuestion, listQuestionMy, getQuestion, answer, createFollowup, resolveQuestion } from '../api/modules/question.js'
 import { listExpert } from '../api/modules/expert.js'
+import { useUserStore } from '../store/user.js'
+
+const userStore = useUserStore()
 
 const tab = ref('all')
 const query = reactive({ keyword: '', page: 1, size: 10 })
@@ -155,8 +159,23 @@ async function doReply(followup) {
   } catch (e) { /* 统一错误提示 */ } finally { replying.value = false }
 }
 
-onMounted(() => { load(1); loadExperts() })
-</script>
+const canResolve = computed(() => {
+  const q = current.value
+  if (!q || q.status !== 1) return false
+  return userStore.role === 9 || q.askerId === userStore.userId
+})
+
+async function doResolve() {
+  try {
+    await ElMessageBox.confirm('确认将该问题标记为已解决吗？', '提示', { type: 'warning' })
+    const res = await resolveQuestion(current.value.questionId)
+    ElMessage.success((res.data && res.data.message) || '问题已结贴')
+    await openDetail(current.value.questionId)
+    load()
+  } catch (e) { /* 取消或统一错误提示 */ }
+}
+
+onMounted(() => { load(1); loadExperts() })</script>
 
 <style scoped>
 .page { padding: 20px; }

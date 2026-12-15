@@ -119,7 +119,11 @@ public class LoanServiceImpl implements LoanService {
     @Override
     public Object getLoanProgress(Long applyid, Map<String, Object> query) {
         FinanceApply apply = financeService.requireApply(applyid);
+        requireApplyAccess(apply);
         LoanOrder loan = findByApply(applyid);
+        if (loan != null) {
+            refreshLoanStatus(loan);
+        }
         List<Map<String, Object>> nodes = new ArrayList<>();
         nodes.add(BizUtil.m("step", "提交申请", "done", true, "time", BizUtil.ts(apply.getSubmitTime())));
         nodes.add(BizUtil.m("step", "授信评估", "done", apply.getCreditScore() != null,
@@ -137,15 +141,17 @@ public class LoanServiceImpl implements LoanService {
 
     @Override
     public Object getLoanRepayment(Long applyid, Map<String, Object> query) {
+        FinanceApply apply = financeService.requireApply(applyid);
+        requireApplyAccess(apply);
         LoanOrder loan = findByApply(applyid);
         if (loan == null) {
             throw new BusinessException(ResultCode.NOT_FOUND, "该申请尚无放款记录");
         }
+        refreshLoanStatus(loan);
         List<Map<String, Object>> plans = repaymentViews(loan.getLoanId());
         BigDecimal total = BigDecimal.ZERO;
         BigDecimal paid = BigDecimal.ZERO;
-        for (RepaymentPlan p : BizUtil.filter(repaymentMapper.selectAll(),
-                x -> BizUtil.eq(x.getLoanId(), loan.getLoanId()))) {
+        for (RepaymentPlan p : plansOf(loan.getLoanId())) {
             total = total.add(BizUtil.nvl(p.getTotal()));
             if (BizUtil.eq(p.getRepayStatus(), 1)) {
                 paid = paid.add(BizUtil.nvl(p.getTotal()));
@@ -153,8 +159,151 @@ public class LoanServiceImpl implements LoanService {
         }
         return BizUtil.m("loanId", loan.getLoanId(), "applyId", applyid,
                 "loanAmount", loan.getLoanAmount(), "term", loan.getTerm(),
+                "loanStatus", loan.getStatus(), "loanStatusText", loanStatusText(BizUtil.nvl(loan.getStatus(), 1)),
                 "totalRepayment", total, "paidAmount", paid,
                 "remainingAmount", total.subtract(paid), "plans", plans);
+    }
+
+    @Override
+    public Object repay(Long applyid, Map<String, Object> body) {
+        long uid = BizUtil.requireLogin();
+        FinanceApply apply = financeService.requireApply(applyid);
+        if (!BizUtil.isAdmin() && !BizUtil.eq(apply.getFarmerId(), uid)) {
+            throw new BusinessException(ResultCode.FORBIDDEN, "仅借款农户本人或管理员可登记还款");
+        }
+        LoanOrder loan = findByApply(applyid);
+        if (loan == null) {
+            throw new BusinessException(ResultCode.NOT_FOUND, "该申请尚无放款记录");
+        }
+        if (BizUtil.eq(loan.getStatus(), 3)) {
+            throw new BusinessException(ResultCode.CONFLICT, "该笔贷款已结清");
+        }
+        Long planId = body == null ? null : BizUtil.longVal(body, "planId");
+        if (planId == null) {
+            throw new BusinessException(ResultCode.BAD_REQUEST, "请选择要偿还的期次");
+        }
+        RepaymentPlan plan = repaymentMapper.selectById(planId);
+        if (plan == null || !BizUtil.eq(plan.getLoanId(), loan.getLoanId())) {
+            throw new BusinessException(ResultCode.NOT_FOUND, "还款计划不存在");
+        }
+        if (BizUtil.eq(plan.getRepayStatus(), 1)) {
+            throw new BusinessException(ResultCode.CONFLICT, "该期已还清，请勿重复还款");
+        }
+        for (RepaymentPlan p : plansOf(loan.getLoanId())) {
+            if (BizUtil.nvl(p.getPeriodNo(), 0) < BizUtil.nvl(plan.getPeriodNo(), 0)
+                    && !BizUtil.eq(p.getRepayStatus(), 1)) {
+                throw new BusinessException(ResultCode.CONFLICT, "请先偿还第 " + p.getPeriodNo() + " 期");
+            }
+        }
+        plan.setRepayStatus(1);
+        plan.setRepayTime(LocalDateTime.now());
+        repaymentMapper.updateById(plan);
+
+        boolean allPaid = true;
+        for (RepaymentPlan p : plansOf(loan.getLoanId())) {
+            if (!BizUtil.eq(p.getRepayStatus(), 1)) {
+                allPaid = false;
+                break;
+            }
+        }
+        if (allPaid) {
+            loan.setStatus(3);
+            loan.setTrackStatus("已结清");
+            loanOrderMapper.updateById(loan);
+            apply.setStatus(7);
+            financeService.save(apply);
+        } else {
+            refreshLoanStatus(loan);
+        }
+        @SuppressWarnings("unchecked")
+        Map<String, Object> out = (Map<String, Object>) getLoanRepayment(applyid, null);
+        out.put("repaidPlanId", planId);
+        out.put("message", allPaid ? "还款成功，贷款已结清" : "第 " + plan.getPeriodNo() + " 期还款成功");
+        return out;
+    }
+
+    /**
+     * 按期次刷新贷款状态：逾期未还的计划标记为逾期（repay_status=2），
+     * 并把 loan_order.status 推进到 1 已放款 / 2 还款中 / 3 已结清 / 4 逾期。
+     */
+    private void refreshLoanStatus(LoanOrder loan) {
+        List<RepaymentPlan> plans = plansOf(loan.getLoanId());
+        if (plans.isEmpty()) {
+            return;
+        }
+        LocalDate today = LocalDate.now();
+        boolean hasOverdue = false;
+        int paidCount = 0;
+        for (RepaymentPlan p : plans) {
+            if (BizUtil.eq(p.getRepayStatus(), 1)) {
+                paidCount++;
+                continue;
+            }
+            boolean overdue = BizUtil.eq(p.getRepayStatus(), 2)
+                    || (p.getDueDate() != null && p.getDueDate().isBefore(today));
+            if (overdue) {
+                hasOverdue = true;
+                if (!BizUtil.eq(p.getRepayStatus(), 2)) {
+                    p.setRepayStatus(2);
+                    repaymentMapper.updateById(p);
+                }
+            }
+        }
+        int expect;
+        if (paidCount == plans.size()) {
+            expect = 3;
+        } else if (hasOverdue) {
+            expect = 4;
+        } else if (paidCount > 0) {
+            expect = 2;
+        } else {
+            expect = 1;
+        }
+        if (!BizUtil.eq(loan.getStatus(), expect)) {
+            loan.setStatus(expect);
+            loan.setTrackStatus(loanStatusText(expect));
+            loanOrderMapper.updateById(loan);
+        }
+    }
+
+    /** 放款/还款信息可见范围：借款农户本人、放款投资方、投资方角色与管理员。 */
+    private void requireApplyAccess(FinanceApply apply) {
+        long uid = BizUtil.requireLogin();
+        Integer role = BizUtil.role();
+        if (BizUtil.isAdmin() || BizUtil.eq(apply.getFarmerId(), uid)
+                || (role != null && role == 2)) {
+            return;
+        }
+        LoanOrder loan = findByApply(apply.getApplyId());
+        if (loan != null && BizUtil.eq(loan.getInvestorId(), uid)) {
+            return;
+        }
+        throw new BusinessException(ResultCode.FORBIDDEN, "无权查看该申请的放款信息");
+    }
+
+    private static String loanStatusText(int status) {
+        switch (status) {
+            case 0:
+                return "待放款";
+            case 1:
+                return "已放款";
+            case 2:
+                return "还款中";
+            case 3:
+                return "已结清";
+            case 4:
+                return "逾期";
+            default:
+                return "未知状态";
+        }
+    }
+
+    private List<RepaymentPlan> plansOf(Long loanId) {
+        List<RepaymentPlan> plans = BizUtil.filter(repaymentMapper.selectAll(),
+                p -> BizUtil.eq(p.getLoanId(), loanId));
+        plans.sort(Comparator.comparing(RepaymentPlan::getPeriodNo,
+                Comparator.nullsLast(Comparator.naturalOrder())));
+        return plans;
     }
 
     @Override

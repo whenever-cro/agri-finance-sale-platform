@@ -23,4 +23,7 @@ public interface QuestionService {
 
     /** 问题详情（含回复列表）—— GET /api/question/{id} */
     Object getQuestion(Long id, Map<String, Object> query);
+
+    /** 问题结贴（标记已解决）—— PUT /api/question/{id}/resolve */
+    Object resolveQuestion(Long id);
 }

@@ -52,14 +52,57 @@
         </el-form-item>
       </el-form>
     </el-card>
+
+    <el-card v-if="store.role === 1 && !isEdit" shadow="never" style="margin-top: 16px">
+      <template #header>
+        <div class="card-head">
+          <b>我的商品</b>
+          <el-button size="small" @click="loadMine(1)">刷新</el-button>
+        </div>
+      </template>
+      <div class="mine-toolbar">
+        <el-select v-model="mineQuery.status" clearable placeholder="全部状态" style="width:150px" @change="loadMine(1)">
+          <el-option label="上架中" :value="1" />
+          <el-option label="已下架" :value="0" />
+          <el-option label="违规下架" :value="2" />
+        </el-select>
+      </div>
+      <el-table :data="mineList" v-loading="mineLoading" size="small">
+        <el-table-column prop="goodsId" label="ID" width="70" />
+        <el-table-column prop="name" label="名称" min-width="150" show-overflow-tooltip />
+        <el-table-column prop="category" label="品类" width="90" />
+        <el-table-column label="单价" width="90"><template #default="s">¥ {{ s.row.price }}</template></el-table-column>
+        <el-table-column prop="stock" label="库存" width="80" />
+        <el-table-column prop="sales" label="销量" width="80" />
+        <el-table-column label="状态" width="100">
+          <template #default="s">
+            <el-tag size="small" :type="s.row.status === 1 ? 'success' : s.row.status === 2 ? 'danger' : 'info'">
+              {{ mineStatusText(s.row.status) }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="190" fixed="right">
+          <template #default="s">
+            <el-button link type="primary" @click="router.push('/product/publish?id=' + s.row.goodsId)">编辑</el-button>
+            <el-button v-if="s.row.status === 1" link type="warning" @click="toggleMine(s.row, 0)">下架</el-button>
+            <el-button v-else link type="success" @click="toggleMine(s.row, 1)">上架</el-button>
+            <el-button link type="danger" @click="removeMine(s.row)">删除</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <el-empty v-if="!mineLoading && !mineList.length" description="暂无商品" :image-size="60" />
+      <el-pagination v-if="mineTotal > 0" background layout="total, prev, pager, next" :total="mineTotal"
+        :page-size="mineQuery.size" :current-page="mineQuery.page" style="margin-top:16px;justify-content:flex-end"
+        @current-change="loadMine" />
+    </el-card>
   </div>
 </template>
 
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import { goods as publishGoods, updateGoods, getGoods } from '../api/modules/goods.js'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { goods as publishGoods, updateGoods, updateGoodsStatus, getGoods, listMyGoods, deleteGoods } from '../api/modules/goods.js'
 import { uploadFile, fileUrl } from '../api/modules/upload.js'
 import { useUserStore } from '../store/user.js'
 
@@ -161,7 +204,44 @@ async function submit() {
   }
 }
 
-onMounted(loadForEdit)
+const mineQuery = reactive({ status: null, page: 1, size: 10 })
+const mineList = ref([]), mineTotal = ref(0), mineLoading = ref(false)
+
+function mineStatusText(status) {
+  return status === 1 ? '上架中' : status === 2 ? '违规下架' : '已下架'
+}
+
+async function loadMine(page) {
+  if (store.role !== 1) return
+  mineQuery.page = page || 1
+  mineLoading.value = true
+  try {
+    const params = { page: mineQuery.page, size: mineQuery.size }
+    if (mineQuery.status !== null && mineQuery.status !== '') params.status = mineQuery.status
+    const res = await listMyGoods(params)
+    mineList.value = res.data.list || []
+    mineTotal.value = res.data.total || 0
+  } catch (e) { mineList.value = [] } finally { mineLoading.value = false }
+}
+
+async function toggleMine(row, status) {
+  try {
+    await updateGoodsStatus(row.goodsId, { status })
+    ElMessage.success(status === 1 ? '商品已上架' : '商品已下架')
+    loadMine(mineQuery.page)
+  } catch (e) { /* 统一错误提示 */ }
+}
+
+async function removeMine(row) {
+  try {
+    await ElMessageBox.confirm(`确定删除商品「${row.name}」吗？已产生订单的商品不可删除。`, '提示', { type: 'warning' })
+    await deleteGoods(row.goodsId)
+    ElMessage.success('商品已删除')
+    loadMine(mineQuery.page)
+  } catch (e) { /* 取消或统一错误提示 */ }
+}
+
+onMounted(() => { loadForEdit(); loadMine(1) })
 </script>
 
 <style scoped>
@@ -174,7 +254,7 @@ onMounted(loadForEdit)
   display: flex; align-items: center; justify-content: center;
 }
 .cover-preview:hover { border-color: #2e7d5b; }
-.cover-preview img { width: 100%; height: 100%; object-fit: cover; }
+.cover-preview img { width: 100%; height: 100%; object-fit: contain; }
 .cover-empty { text-align: center; color: #7c8a83; font-size: 13px; line-height: 1.8; }
 .plus { font-size: 34px; color: #5b8a70; line-height: 1.2; }
 .cover-ops { flex: 1; min-width: 0; }

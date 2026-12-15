@@ -28,7 +28,7 @@
           <el-col v-for="g in list" :key="g.goodsId" :xs="24" :sm="12" :md="8" :lg="6">
             <el-card class="goods-card" shadow="hover" @click="router.push('/product/' + g.goodsId)">
               <div class="cover">
-                <el-image v-if="g.coverUrl" :src="g.coverUrl" fit="cover" style="width: 100%; height: 150px" />
+                <el-image v-if="g.coverUrl" :src="g.coverUrl" fit="contain" class="cover-img" />
                 <div v-else class="cover-ph">{{ g.category || '农产品' }}</div>
               </div>
               <div class="g-name">{{ g.name }}</div>
@@ -125,6 +125,8 @@ onMounted(() => {
 .goods-grid { min-height: 180px; }
 .goods-card { margin-bottom: 16px; cursor: pointer; }
 .cover { border-radius: 6px; overflow: hidden; margin-bottom: 10px; }
+.cover-img { width: 100%; height: auto; display: block; background: #f7faf8; }
+.cover-img :deep(img) { width: 100%; height: auto; object-fit: contain; display: block; }
 .cover-ph { height: 150px; display: flex; align-items: center; justify-content: center; background: #e8f1ea; color: #5b8a70; font-size: 18px; }
 .g-name { font-size: 15px; font-weight: 600; color: #26332d; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .g-meta { font-size: 12px; color: #8b978f; margin: 6px 0; }

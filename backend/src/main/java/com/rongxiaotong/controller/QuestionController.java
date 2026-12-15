@@ -61,4 +61,10 @@ public class QuestionController {
                                       @RequestParam(required = false) Map<String, Object> query) {
         return Result.ok(questionService.getQuestion(id, query));
     }
+
+    /** 问题结贴（标记已解决）—— PUT /api/question/{id}/resolve（提问人本人或管理员） */
+    @PutMapping("/api/question/{id}/resolve")
+    public Result<Object> resolveQuestion(@PathVariable("id") Long id) {
+        return Result.ok(questionService.resolveQuestion(id));
+    }
 }

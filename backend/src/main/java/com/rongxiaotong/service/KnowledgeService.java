@@ -16,4 +16,13 @@ public interface KnowledgeService {
 
     /** 文章详情接口 —— GET /api/knowledge/{id} */
     Object getKnowledge(Long id, Map<String, Object> query);
+
+    /** 文章编辑接口 —— PUT /api/knowledge/{id} */
+    Object updateKnowledge(Long id, Map<String, Object> body);
+
+    /** 文章上下架接口 —— PUT /api/knowledge/{id}/status */
+    Object updateKnowledgeStatus(Long id, Map<String, Object> body);
+
+    /** 文章删除接口 —— DELETE /api/knowledge/{id} */
+    Object deleteKnowledge(Long id);
 }

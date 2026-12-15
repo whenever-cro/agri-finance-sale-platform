@@ -23,4 +23,10 @@ public interface GoodsService {
 
     /** 商品详情接口 —— GET /api/goods/{id} */
     Object getGoods(Long id, Map<String, Object> query);
+
+    /** 我的商品列表（含已下架）—— GET /api/goods/mine */
+    Object listMyGoods(Map<String, Object> query);
+
+    /** 商品删除接口 —— DELETE /api/goods/{id} */
+    Object deleteGoods(Long id);
 }

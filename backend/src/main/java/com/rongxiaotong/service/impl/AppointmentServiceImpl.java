@@ -63,8 +63,9 @@ public class AppointmentServiceImpl implements AppointmentService {
 
     @Override
     public Object updateAppointmentConfirm(Long id, Map<String, Object> body) {
-        BizUtil.requireRole(2, 9, 3, 1);
+        long uid = BizUtil.requireLogin();
         Appointment a = requireAppointment(id);
+        requireExpertOwner(a, uid);
         if (!BizUtil.eq(a.getStatus(), 0)) {
             throw new BusinessException(ResultCode.CONFLICT, "该预约已处理");
         }
@@ -77,6 +78,46 @@ public class AppointmentServiceImpl implements AppointmentService {
         Map<String, Object> out = appointmentView(a);
         out.put("message", reject ? "预约已拒绝" : "预约已确认");
         return out;
+    }
+
+    @Override
+    public Object completeAppointment(Long id) {
+        long uid = BizUtil.requireLogin();
+        Appointment a = requireAppointment(id);
+        requireExpertOwner(a, uid);
+        if (!BizUtil.eq(a.getStatus(), 1)) {
+            throw new BusinessException(ResultCode.CONFLICT, "仅已确认的预约可标记完成");
+        }
+        a.setStatus(3);
+        appointmentMapper.updateById(a);
+        Map<String, Object> out = appointmentView(a);
+        out.put("message", "预约已完成");
+        return out;
+    }
+
+    @Override
+    public Object cancelAppointment(Long id) {
+        long uid = BizUtil.requireLogin();
+        Appointment a = requireAppointment(id);
+        if (!BizUtil.isAdmin() && !BizUtil.eq(a.getFarmerId(), uid)) {
+            throw new BusinessException(ResultCode.FORBIDDEN, "仅预约农户本人或管理员可取消预约");
+        }
+        if (!BizUtil.eq(a.getStatus(), 0) && !BizUtil.eq(a.getStatus(), 1)) {
+            throw new BusinessException(ResultCode.CONFLICT, "该预约当前状态不可取消");
+        }
+        a.setStatus(4);
+        appointmentMapper.updateById(a);
+        Map<String, Object> out = appointmentView(a);
+        out.put("message", "预约已取消");
+        return out;
+    }
+
+    /** 仅被预约的专家本人或管理员可确认/完成预约。 */
+    private void requireExpertOwner(Appointment a, long uid) {
+        if (BizUtil.isAdmin() || isExpertOwner(a, uid)) {
+            return;
+        }
+        throw new BusinessException(ResultCode.FORBIDDEN, "仅该预约的专家本人或管理员可处理");
     }
 
     @Override
@@ -114,6 +155,7 @@ public class AppointmentServiceImpl implements AppointmentService {
                 "farmerId", a.getFarmerId(),
                 "farmerName", u == null ? "平台用户" : BizUtil.nvl(u.getRealName(), u.getUsername()),
                 "expertId", a.getExpertId(), "expertName", e == null ? "平台专家" : e.getName(),
+                "expertUserId", e == null ? null : e.getUserId(),
                 "expertField", e == null ? null : e.getField(),
                 "appointTime", BizUtil.ts(a.getAppointTime()), "topic", a.getTopic(),
                 "status", status, "statusText", status >= 0 && status < text.length ? text[status] : "未知",

@@ -94,6 +94,32 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
+    public Object updateCart(Long id, Map<String, Object> body) {
+        long uid = BizUtil.requireLogin();
+        Cart cart = id == null ? null : cartMapper.selectById(id);
+        if (cart == null || !BizUtil.eq(cart.getBuyerId(), uid)) {
+            throw new BusinessException(ResultCode.NOT_FOUND, "购物车条目不存在");
+        }
+        Integer quantity = body == null ? null : BizUtil.integer(body, "quantity");
+        if (quantity == null || quantity <= 0) {
+            throw new BusinessException(ResultCode.BAD_REQUEST, "购买数量必须大于 0");
+        }
+        Goods goods = cart.getGoodsId() == null ? null : goodsMapper.selectById(cart.getGoodsId());
+        if (goods == null || !BizUtil.eq(goods.getStatus(), 1)) {
+            throw new BusinessException(ResultCode.NOT_FOUND, "商品不存在或已下架");
+        }
+        int stock = BizUtil.nvl(goods.getStock(), 0);
+        if (quantity > stock) {
+            throw new BusinessException(ResultCode.CONFLICT,
+                    "「" + goods.getName() + "」库存不足，当前库存 " + stock);
+        }
+        cart.setQuantity(quantity);
+        cart.setUpdateTime(LocalDateTime.now());
+        cartMapper.updateById(cart);
+        return cartView(cart);
+    }
+
+    @Override
     public Object orders(OrderCreateDTO body) {
         long uid = BizUtil.requireLogin();
         if (body == null) {

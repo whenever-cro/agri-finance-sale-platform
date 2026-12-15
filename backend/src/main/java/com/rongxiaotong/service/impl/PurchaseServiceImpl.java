@@ -178,6 +178,23 @@ public class PurchaseServiceImpl implements PurchaseService {
         return rows;
     }
 
+    @Override
+    public Object closePurchase(Long id) {
+        long uid = BizUtil.requireLogin();
+        PurchaseDemand demand = requireDemand(id);
+        if (!BizUtil.isAdmin() && !BizUtil.eq(demand.getBuyerId(), uid)) {
+            throw new BusinessException(ResultCode.FORBIDDEN, "只有需求发布方可关闭需求");
+        }
+        if (!BizUtil.eq(demand.getStatus(), 0)) {
+            throw new BusinessException(ResultCode.CONFLICT, "该需求已结束，无需重复关闭");
+        }
+        demand.setStatus(2);
+        purchaseMapper.updateById(demand);
+        Map<String, Object> out = demandView(demand);
+        out.put("message", "采购需求已关闭");
+        return out;
+    }
+
     private PurchaseDemand requireDemand(Long id) {
         PurchaseDemand d = id == null ? null : purchaseMapper.selectById(id);
         if (d == null) {

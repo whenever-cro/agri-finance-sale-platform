@@ -64,4 +64,10 @@ public class PurchaseController {
                                         @RequestBody(required = false) Map<String, Object> body) {
         return Result.ok(purchaseService.adoptResponse(id, responseId, body));
     }
+
+    /** 关闭采购需求 —— PUT /api/purchase/{id}/close（发布方本人或管理员） */
+    @PutMapping("/api/purchase/{id}/close")
+    public Result<Object> closePurchase(@PathVariable("id") Long id) {
+        return Result.ok(purchaseService.closePurchase(id));
+    }
 }

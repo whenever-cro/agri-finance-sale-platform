@@ -162,6 +162,27 @@ public class QuestionServiceImpl implements QuestionService {
         return questionView(requireQuestion(id), true);
     }
 
+    @Override
+    public Object resolveQuestion(Long id) {
+        long uid = BizUtil.requireLogin();
+        Question q = requireQuestion(id);
+        if (!BizUtil.eq(q.getAskerId(), uid) && !BizUtil.isAdmin()) {
+            throw new BusinessException(ResultCode.FORBIDDEN, "仅提问人本人或管理员可结贴");
+        }
+        if (BizUtil.eq(q.getStatus(), 2)) {
+            throw new BusinessException(ResultCode.CONFLICT, "该问题已结贴");
+        }
+        if (!BizUtil.eq(q.getStatus(), 1)) {
+            throw new BusinessException(ResultCode.CONFLICT, "问题尚无回复，暂不可结贴");
+        }
+        q.setStatus(2);
+        q.setUpdateTime(LocalDateTime.now());
+        questionMapper.updateById(q);
+        Map<String, Object> out = questionView(q, true);
+        out.put("message", "问题已标记为已解决");
+        return out;
+    }
+
     private boolean isExpert(long uid) {
         return expertMapper.selectAll().stream()
                 .anyMatch(e -> BizUtil.eq(e.getUserId(), uid) && BizUtil.eq(e.getStatus(), 1));

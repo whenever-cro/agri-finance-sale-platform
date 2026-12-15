@@ -55,3 +55,8 @@ export function listCart(params) {
 export function deleteCart(id) {
   return request({ url: `/cart/${id}`, method: 'delete' })
 }
+
+/** 修改购物车数量 —— PUT /api/cart/{id} */
+export function updateCart(id, data) {
+  return request({ url: `/cart/${id}`, method: 'put', data })
+}

@@ -15,6 +15,9 @@ public interface OrderService {
     /** 删除购物车条目 —— DELETE /api/cart/{id}（页面操作所需） */
     Object deleteCart(Long id, Map<String, Object> body);
 
+    /** 修改购物车数量 —— PUT /api/cart/{id}（页面操作所需） */
+    Object updateCart(Long id, Map<String, Object> body);
+
     /** 创建订单接口 —— POST /api/orders */
     Object orders(OrderCreateDTO body);
 

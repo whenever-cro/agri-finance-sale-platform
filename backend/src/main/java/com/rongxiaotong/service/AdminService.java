@@ -28,4 +28,16 @@ public interface AdminService {
 
     /** 数据统计接口 —— GET /api/admin/stats */
     Object listAdminStats(Map<String, Object> query);
+
+    /** 实名认证审核列表 —— GET /api/admin/verify */
+    Object listAdminVerify(Map<String, Object> query);
+
+    /** 实名认证审核 —— PUT /api/admin/verify/{id} */
+    Object updateVerifyAudit(Long id, Map<String, Object> body);
+
+    /** 专家管理列表 —— GET /api/admin/experts */
+    Object listAdminExperts(Map<String, Object> query);
+
+    /** 专家启用 / 停用 —— PUT /api/admin/experts/{id}/status */
+    Object updateExpertStatus(Long id, Map<String, Object> body);
 }

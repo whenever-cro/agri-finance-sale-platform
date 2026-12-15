@@ -4,9 +4,11 @@ import com.rongxiaotong.common.BizUtil;
 import com.rongxiaotong.common.BusinessException;
 import com.rongxiaotong.common.ResultCode;
 import com.rongxiaotong.entity.FinanceApply;
+import com.rongxiaotong.entity.Expert;
 import com.rongxiaotong.entity.Goods;
 import com.rongxiaotong.entity.LoanOrder;
 import com.rongxiaotong.entity.SysUser;
+import com.rongxiaotong.mapper.ExpertMapper;
 import com.rongxiaotong.mapper.FinanceApplyMapper;
 import com.rongxiaotong.mapper.GoodsMapper;
 import com.rongxiaotong.mapper.LoanOrderMapper;
@@ -38,6 +40,8 @@ public class AdminServiceImpl implements AdminService {
     private StatsService statsService;
     @Resource
     private FinanceServiceImpl financeService;
+    @Resource
+    private ExpertMapper expertMapper;
 
     @Override
     public Object listAdminUsers(Map<String, Object> query) {
@@ -183,6 +187,86 @@ public class AdminServiceImpl implements AdminService {
             return statsService.salesStats(query);
         }
         return statsService.overview(query);
+    }
+
+    @Override
+    public Object listAdminVerify(Map<String, Object> query) {
+        BizUtil.requireRole(9);
+        Integer verifyStatus = BizUtil.integer(query, "verifyStatus");
+        Integer role = BizUtil.integer(query, "role");
+        List<SysUser> all = BizUtil.filter(userMapper.selectAll(), u ->
+                !BizUtil.eq(u.getRole(), 9)
+                        && (role == null || BizUtil.eq(u.getRole(), role))
+                        && (verifyStatus == null || BizUtil.eq(u.getVerifyStatus(), verifyStatus)));
+        all.sort(Comparator.comparing(SysUser::getUserId,
+                Comparator.nullsLast(Comparator.naturalOrder())));
+        return BizUtil.page(all, query, this::userView);
+    }
+
+    @Override
+    public Object updateVerifyAudit(Long id, Map<String, Object> body) {
+        BizUtil.requireRole(9);
+        SysUser user = id == null ? null : userMapper.selectById(id);
+        if (user == null || BizUtil.eq(user.getRole(), 9)) {
+            throw new BusinessException(ResultCode.NOT_FOUND, "用户不存在");
+        }
+        if (body == null) {
+            throw new BusinessException(ResultCode.BAD_REQUEST, "审核内容不能为空");
+        }
+        Integer result = BizUtil.integer(body, "result");
+        if (result == null) {
+            String decision = BizUtil.str(body, "decision");
+            result = "pass".equalsIgnoreCase(decision) || "通过".equals(decision) ? 2 : 3;
+        }
+        if (result != 2 && result != 3) {
+            throw new BusinessException(ResultCode.BAD_REQUEST, "审核结果只能为 2（通过）或 3（驳回）");
+        }
+        user.setVerifyStatus(result);
+        user.setUpdatedAt(LocalDateTime.now());
+        userMapper.updateById(user);
+        Map<String, Object> out = userView(user);
+        out.put("message", result == 2 ? "实名认证审核通过" : "实名认证已驳回");
+        out.put("opinion", BizUtil.str(body, "opinion"));
+        return out;
+    }
+
+    @Override
+    public Object listAdminExperts(Map<String, Object> query) {
+        BizUtil.requireRole(9);
+        Integer status = BizUtil.integer(query, "status");
+        List<Expert> all = BizUtil.filter(expertMapper.selectAll(),
+                e -> status == null || BizUtil.eq(e.getStatus(), status));
+        all.sort(Comparator.comparing(Expert::getExpertId,
+                Comparator.nullsLast(Comparator.naturalOrder())));
+        return BizUtil.page(all, query, this::expertView);
+    }
+
+    @Override
+    public Object updateExpertStatus(Long id, Map<String, Object> body) {
+        BizUtil.requireRole(9);
+        Expert expert = id == null ? null : expertMapper.selectById(id);
+        if (expert == null) {
+            throw new BusinessException(ResultCode.NOT_FOUND, "专家不存在");
+        }
+        Integer status = body == null ? null : BizUtil.integer(body, "status");
+        if (status == null || (status != 0 && status != 1)) {
+            throw new BusinessException(ResultCode.BAD_REQUEST, "状态只能为 0（停用）或 1（启用）");
+        }
+        expert.setStatus(status);
+        expertMapper.updateById(expert);
+        Map<String, Object> out = expertView(expert);
+        out.put("message", status == 1 ? "专家已启用" : "专家已停用");
+        return out;
+    }
+
+    private Map<String, Object> expertView(Expert e) {
+        SysUser u = e.getUserId() == null ? null : userMapper.selectById(e.getUserId());
+        return BizUtil.m("expertId", e.getExpertId(), "userId", e.getUserId(),
+                "name", e.getName(), "field", e.getField(), "title", e.getTitle(),
+                "intro", e.getIntro(), "rating", e.getRating(),
+                "answeredCount", e.getAnsweredCount(), "status", e.getStatus(),
+                "statusText", BizUtil.eq(e.getStatus(), 1) ? "正常" : "已停用",
+                "accountName", u == null ? null : BizUtil.nvl(u.getRealName(), u.getUsername()));
     }
 
     private Map<String, Object> userView(SysUser u) {

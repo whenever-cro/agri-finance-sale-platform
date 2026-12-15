@@ -17,6 +17,11 @@ export function getLoanRepayment(applyId, params) {
   return request({ url: `/loan/${applyId}/repayment`, method: 'get', params })
 }
 
+/** 按期还款登记接口 —— POST /api/loan/{applyId}/repay */
+export function repayLoan(applyId, data) {
+  return request({ url: `/loan/${applyId}/repay`, method: 'post', data })
+}
+
 /** 融资订单管理接口 —— GET /api/loan/admin/list */
 export function listAdminList(params) {
   return request({ url: '/loan/admin/list', method: 'get', params })

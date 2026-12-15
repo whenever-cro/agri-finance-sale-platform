@@ -169,6 +169,44 @@ public class FinanceServiceImpl implements FinanceService {
         return view(apply, false);
     }
 
+    @Override
+    public Object resubmit(Long id, Map<String, Object> body) {
+        long uid = BizUtil.requireLogin();
+        FinanceApply apply = requireOwned(id, uid);
+        int status = BizUtil.nvl(apply.getStatus(), 0);
+        if (status != 4 && status != 6) {
+            throw new BusinessException(ResultCode.CONFLICT, "仅已驳回或已撤回的申请可重新提交");
+        }
+        if (body != null) {
+            java.math.BigDecimal amount = BizUtil.decimal(body, "amount");
+            if (amount != null) {
+                if (amount.compareTo(java.math.BigDecimal.ZERO) <= 0) {
+                    throw new BusinessException(ResultCode.BAD_REQUEST, "申请金额必须大于 0");
+                }
+                apply.setAmount(amount);
+            }
+            String purpose = BizUtil.str(body, "purpose");
+            if (purpose != null) {
+                apply.setPurpose(purpose);
+            }
+            Integer term = BizUtil.integer(body, "term");
+            if (term != null && term > 0) {
+                apply.setTerm(term);
+            }
+            String repaySource = BizUtil.str(body, "repaySource");
+            if (repaySource != null) {
+                apply.setRepaySource(repaySource);
+            }
+        }
+        apply.setStatus(0);
+        apply.setSubmitTime(LocalDateTime.now());
+        apply.setUpdateTime(LocalDateTime.now());
+        financeApplyMapper.updateById(apply);
+        Map<String, Object> out = view(apply, false);
+        out.put("message", "申请已重新提交，等待重新评估");
+        return out;
+    }
+
     private FinanceApply requireOwned(Long id, long uid) {
         FinanceApply apply = id == null ? null : financeApplyMapper.selectById(id);
         if (apply == null) {

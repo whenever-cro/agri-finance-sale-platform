@@ -57,7 +57,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { listCart, deleteCart, cart, orders } from '../api/modules/order.js'
+import { listCart, deleteCart, updateCart, orders } from '../api/modules/order.js'
 
 const router = useRouter()
 const list = ref([]), totalAmount = ref(0), loading = ref(false)
@@ -75,8 +75,7 @@ async function load() {
 
 async function updateQty(row) {
   try {
-    await deleteCart(row.cartId)
-    await cart({ goodsId: row.goodsId, quantity: row.quantity })
+    await updateCart(row.cartId, { quantity: row.quantity })
     ElMessage.success('数量已更新')
   } catch (e) { /* 统一错误提示 */ }
   await load()

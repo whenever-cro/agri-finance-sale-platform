@@ -68,4 +68,17 @@ public class GoodsController {
     public Result<Object> getGoods(@PathVariable("id") Long id, @RequestParam(required = false) Map<String, Object> query) {
         return Result.ok(goodsService.getGoods(id, query));
     }
+
+    /** 我的商品列表（含已下架 / 违规下架）—— GET /api/goods/mine */
+    @RequireRole({RoleEnum.FARMER})
+    @GetMapping("/api/goods/mine")
+    public Result<Object> listMyGoods(@RequestParam(required = false) Map<String, Object> query) {
+        return Result.ok(goodsService.listMyGoods(query));
+    }
+
+    /** 商品删除接口 —— DELETE /api/goods/{id}（农户本人或管理员） */
+    @DeleteMapping("/api/goods/{id}")
+    public Result<Object> deleteGoods(@PathVariable("id") Long id) {
+        return Result.ok(goodsService.deleteGoods(id));
+    }
 }

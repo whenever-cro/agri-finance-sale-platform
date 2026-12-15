@@ -11,6 +11,9 @@ public interface NoticeService {
     /** 公告列表接口 —— GET /api/notice */
     Object listNotice(Map<String, Object> query);
 
+    /** 管理端公告列表（含草稿 / 已下线）—— GET /api/notice/all */
+    Object listAllNotices(Map<String, Object> query);
+
     /** 公告编辑接口 —— PUT /api/notice/{id} */
     Object updateNotice(Long id, Map<String, Object> body);
 

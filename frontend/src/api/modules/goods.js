@@ -31,3 +31,13 @@ export function listGoodsSearch(params) {
 export function getGoods(id, params) {
   return request({ url: `/goods/${id}`, method: 'get', params })
 }
+
+/** 我的商品列表（含已下架）—— GET /api/goods/mine */
+export function listMyGoods(params) {
+  return request({ url: '/goods/mine', method: 'get', params })
+}
+
+/** 商品删除接口 —— DELETE /api/goods/{id} */
+export function deleteGoods(id) {
+  return request({ url: `/goods/${id}`, method: 'delete' })
+}

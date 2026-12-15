@@ -47,11 +47,18 @@
             <el-table-column label="状态" width="100">
               <template #default="s"><el-tag :type="tagType(s.row.status)">{{ s.row.statusText }}</el-tag></template>
             </el-table-column>
-            <el-table-column label="操作" width="150" fixed="right">
+            <el-table-column label="操作" width="170" fixed="right">
               <template #default="s">
                 <template v-if="s.row.status === 0">
-                  <el-button link type="primary" @click="confirm(s.row, true)">确认</el-button>
-                  <el-button link type="danger" @click="confirm(s.row, false)">拒绝</el-button>
+                  <el-button v-if="canHandle(s.row)" link type="primary" @click="confirm(s.row, true)">确认</el-button>
+                  <el-button v-if="canHandle(s.row)" link type="danger" @click="confirm(s.row, false)">拒绝</el-button>
+                  <el-button v-if="canCancel(s.row)" link type="warning" @click="cancel(s.row)">取消</el-button>
+                  <span v-if="!canHandle(s.row) && !canCancel(s.row)" class="muted">待处理</span>
+                </template>
+                <template v-else-if="s.row.status === 1">
+                  <el-button v-if="canHandle(s.row)" link type="primary" @click="complete(s.row)">完成</el-button>
+                  <el-button v-if="canCancel(s.row)" link type="warning" @click="cancel(s.row)">取消</el-button>
+                  <span v-if="!canHandle(s.row) && !canCancel(s.row)" class="muted">已确认</span>
                 </template>
                 <span v-else class="muted">已处理</span>
               </template>
@@ -70,10 +77,12 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { appointment, listAppointment, updateAppointmentConfirm } from '../api/modules/appointment.js'
+import { appointment, listAppointment, updateAppointmentConfirm, completeAppointment, cancelAppointment } from '../api/modules/appointment.js'
 import { listExpert } from '../api/modules/expert.js'
+import { useUserStore } from '../store/user.js'
 
 const route = useRoute()
+const userStore = useUserStore()
 const statusText = ['待确认', '已确认', '已拒绝', '已完成', '已取消']
 
 const experts = ref([])
@@ -126,6 +135,32 @@ async function confirm(row, yes) {
     await ElMessageBox.confirm(yes ? '确认通过该预约吗？' : '确定拒绝该预约吗？', '提示', { type: 'warning' })
     const res = await updateAppointmentConfirm(row.appointmentId, { confirm: yes ? 'true' : 'false' })
     ElMessage.success(res.data.message || '已处理')
+    load()
+  } catch (e) { /* 取消或统一错误提示 */ }
+}
+
+function canHandle(row) {
+  return userStore.role === 9 || (row.expertUserId && row.expertUserId === userStore.userId)
+}
+
+function canCancel(row) {
+  return userStore.role === 9 || row.farmerId === userStore.userId
+}
+
+async function complete(row) {
+  try {
+    await ElMessageBox.confirm('确认该预约咨询已完成吗？', '提示', { type: 'warning' })
+    const res = await completeAppointment(row.appointmentId)
+    ElMessage.success(res.data.message || '预约已完成')
+    load()
+  } catch (e) { /* 取消或统一错误提示 */ }
+}
+
+async function cancel(row) {
+  try {
+    await ElMessageBox.confirm('确定取消该预约吗？', '提示', { type: 'warning' })
+    const res = await cancelAppointment(row.appointmentId)
+    ElMessage.success(res.data.message || '预约已取消')
     load()
   } catch (e) { /* 取消或统一错误提示 */ }
 }

@@ -35,11 +35,12 @@
         <el-table-column label="状态" width="100">
           <template #default="s"><el-tag :type="s.row.status === 1 ? 'success' : s.row.status === 2 ? 'info' : 'primary'">{{ s.row.statusText }}</el-tag></template>
         </el-table-column>
-        <el-table-column label="操作" width="270" fixed="right">
+        <el-table-column label="操作" width="330" fixed="right">
           <template #default="s">
             <el-button link type="primary" @click="showMatch(s.row)">智能匹配</el-button>
             <el-button link type="primary" @click="showResponses(s.row)">报价({{ s.row.responseCount }})</el-button>
             <el-button link :disabled="s.row.status !== 0 || !canRespond" @click="openRespond(s.row)">我要报价</el-button>
+            <el-button v-if="s.row.status === 0 && canClose(s.row)" link type="danger" @click="close(s.row)">关闭</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -102,7 +103,7 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useUserStore } from '../store/user.js'
-import { listPurchase, getPurchaseMatch, respond, listResponses, adoptResponse } from '../api/modules/purchase.js'
+import { listPurchase, getPurchaseMatch, respond, listResponses, adoptResponse, closePurchase } from '../api/modules/purchase.js'
 
 const router = useRouter()
 const store = useUserStore()
@@ -164,8 +165,20 @@ async function adopt(row) {
   } catch (e) { /* 取消或统一错误提示 */ }
 }
 
-function openRespond(row) {
-  respondForm.demandId = row.demandId
+function canClose(row) {
+  return userStore.role === 9 || row.buyerId === userStore.userId
+}
+
+async function close(row) {
+  try {
+    await ElMessageBox.confirm('关闭后该需求不再接受报价，确认关闭吗？', '提示', { type: 'warning' })
+    const res = await closePurchase(row.demandId)
+    ElMessage.success((res.data && res.data.message) || '采购需求已关闭')
+    load()
+  } catch (e) { /* 取消或统一错误提示 */ }
+}
+
+function openRespond(row) {  respondForm.demandId = row.demandId
   respondForm.price = Number(row.price || 0)
   respondForm.quantity = Number(row.quantity || 0)
   respondForm.goodsId = null

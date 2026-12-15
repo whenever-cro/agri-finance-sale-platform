@@ -12,6 +12,11 @@ export function listNotice(params) {
   return request({ url: '/notice', method: 'get', params })
 }
 
+/** 管理端公告列表（含草稿 / 已下线）—— GET /api/notice/all */
+export function listAllNotices(params) {
+  return request({ url: '/notice/all', method: 'get', params })
+}
+
 /** 公告编辑接口 —— PUT /api/notice/{id} */
 export function updateNotice(id, data) {
   return request({ url: `/notice/${id}`, method: 'put', data })

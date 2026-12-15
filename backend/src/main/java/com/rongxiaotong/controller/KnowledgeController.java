@@ -45,4 +45,22 @@ public class KnowledgeController {
     public Result<Object> getKnowledge(@PathVariable("id") Long id, @RequestParam(required = false) Map<String, Object> query) {
         return Result.ok(knowledgeService.getKnowledge(id, query));
     }
+
+    /** 文章编辑接口 —— PUT /api/knowledge/{id}（作者本人或管理员） */
+    @PutMapping("/api/knowledge/{id}")
+    public Result<Object> updateKnowledge(@PathVariable("id") Long id, @RequestBody(required = false) Map<String, Object> body) {
+        return Result.ok(knowledgeService.updateKnowledge(id, body));
+    }
+
+    /** 文章上下架接口 —— PUT /api/knowledge/{id}/status（0 草稿 / 1 已发布 / 2 已下架） */
+    @PutMapping("/api/knowledge/{id}/status")
+    public Result<Object> updateKnowledgeStatus(@PathVariable("id") Long id, @RequestBody(required = false) Map<String, Object> body) {
+        return Result.ok(knowledgeService.updateKnowledgeStatus(id, body));
+    }
+
+    /** 文章删除接口 —— DELETE /api/knowledge/{id}（作者本人或管理员） */
+    @DeleteMapping("/api/knowledge/{id}")
+    public Result<Object> deleteKnowledge(@PathVariable("id") Long id) {
+        return Result.ok(knowledgeService.deleteKnowledge(id));
+    }
 }

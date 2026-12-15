@@ -41,3 +41,23 @@ export function updatePartnersAudit(id, data) {
 export function listAdminStats(params) {
   return request({ url: '/admin/stats', method: 'get', params })
 }
+
+/** 实名认证审核列表 —— GET /api/admin/verify */
+export function listAdminVerify(params) {
+  return request({ url: '/admin/verify', method: 'get', params })
+}
+
+/** 实名认证审核 —— PUT /api/admin/verify/{id} */
+export function updateVerifyAudit(id, data) {
+  return request({ url: `/admin/verify/${id}`, method: 'put', data })
+}
+
+/** 专家管理列表 —— GET /api/admin/experts */
+export function listAdminExperts(params) {
+  return request({ url: '/admin/experts', method: 'get', params })
+}
+
+/** 专家启用 / 停用 —— PUT /api/admin/experts/{id}/status */
+export function updateExpertStatus(id, data) {
+  return request({ url: `/admin/experts/${id}/status`, method: 'put', data })
+}

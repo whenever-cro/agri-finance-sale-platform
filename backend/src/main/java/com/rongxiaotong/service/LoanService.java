@@ -14,6 +14,9 @@ public interface LoanService {
     /** 还款计划查询接口 —— GET /api/loan/{applyId}/repayment */
     Object getLoanRepayment(Long applyid, Map<String, Object> query);
 
+    /** 按期还款登记 —— POST /api/loan/{applyId}/repay（参数 planId） */
+    Object repay(Long applyid, Map<String, Object> body);
+
     /** 融资订单管理接口 —— GET /api/loan/admin/list */
     Object listAdminList(Map<String, Object> query);
 

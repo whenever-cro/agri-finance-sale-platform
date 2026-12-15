@@ -26,3 +26,8 @@ export function getFinance(id, params) {
 export function updateFinanceWithdraw(id, data) {
   return request({ url: `/finance/${id}/withdraw`, method: 'put', data })
 }
+
+/** 驳回 / 撤回后重新提交 —— POST /api/finance/{id}/resubmit */
+export function resubmitFinance(id, data) {
+  return request({ url: `/finance/${id}/resubmit`, method: 'post', data })
+}

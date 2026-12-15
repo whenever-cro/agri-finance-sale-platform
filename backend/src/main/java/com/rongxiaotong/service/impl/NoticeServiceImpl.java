@@ -1,5 +1,6 @@
 package com.rongxiaotong.service.impl;
 
+import com.rongxiaotong.common.BizUtil;
 import com.rongxiaotong.common.BusinessException;
 import com.rongxiaotong.common.PageResult;
 import com.rongxiaotong.common.QueryUtil;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,13 +37,17 @@ public class NoticeServiceImpl implements NoticeService {
         if (title == null || content == null) {
             throw new BusinessException(ResultCode.BAD_REQUEST, "公告标题与正文不能为空");
         }
+        Integer status = QueryUtil.integer(body, "status", 1);
+        if (status == null || status < 0 || status > 2) {
+            throw new BusinessException(ResultCode.BAD_REQUEST, "状态取值需为 0 草稿 / 1 已发布 / 2 已下线");
+        }
         LocalDateTime now = LocalDateTime.now();
         Notice notice = new Notice();
         notice.setAdminId(UserContext.getUserId());
         notice.setTitle(title);
         notice.setContent(content);
-        notice.setStatus(1);
-        notice.setPublishTime(now);
+        notice.setStatus(status);
+        notice.setPublishTime(status == 1 ? now : null);
         notice.setUpdateTime(now);
         noticeMapper.insert(notice);
         return noticeMap(notice);
@@ -58,6 +64,17 @@ public class NoticeServiceImpl implements NoticeService {
             rows.add(noticeMap(notice));
         }
         return PageResult.of(rows, total, page, size);
+    }
+
+    @Override
+    public Object listAllNotices(Map<String, Object> query) {
+        requireAdmin();
+        Integer status = QueryUtil.integer(query, "status", null);
+        List<Notice> all = BizUtil.filter(noticeMapper.selectAll(),
+                n -> status == null || (n.getStatus() != null && n.getStatus() == status));
+        all.sort(Comparator.comparing(Notice::getUpdateTime,
+                Comparator.nullsLast(Comparator.reverseOrder())));
+        return BizUtil.page(all, query, this::noticeMap);
     }
 
     @Override

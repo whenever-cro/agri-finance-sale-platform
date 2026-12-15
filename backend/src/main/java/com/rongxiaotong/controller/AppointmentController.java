@@ -32,6 +32,22 @@ public class AppointmentController {
     }
 
     /**
+     * 预约完成接口 —— PUT /api/appointment/{id}/complete（专家本人或管理员）
+     */
+    @PutMapping("/api/appointment/{id}/complete")
+    public Result<Object> completeAppointment(@PathVariable("id") Long id) {
+        return Result.ok(appointmentService.completeAppointment(id));
+    }
+
+    /**
+     * 预约取消接口 —— PUT /api/appointment/{id}/cancel（预约农户本人或管理员）
+     */
+    @PutMapping("/api/appointment/{id}/cancel")
+    public Result<Object> cancelAppointment(@PathVariable("id") Long id) {
+        return Result.ok(appointmentService.cancelAppointment(id));
+    }
+
+    /**
      * 预约记录接口 —— GET /api/appointment（对应《概要设计说明书》3.3 接口清单）
      */
     @GetMapping("/api/appointment")

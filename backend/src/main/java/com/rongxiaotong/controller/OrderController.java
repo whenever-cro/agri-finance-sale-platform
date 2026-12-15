@@ -41,6 +41,15 @@ public class OrderController {
     }
 
     /**
+     * 修改购物车数量 —— PUT /api/cart/{id}（参数 quantity）
+     */
+    @PutMapping("/api/cart/{id}")
+    public Result<Object> updateCart(@PathVariable("id") Long id,
+                                     @RequestBody(required = false) Map<String, Object> body) {
+        return Result.ok(orderService.updateCart(id, body));
+    }
+
+    /**
      * 创建订单接口 —— POST /api/orders（对应《概要设计说明书》3.3 接口清单）
      */
     @PostMapping("/api/orders")

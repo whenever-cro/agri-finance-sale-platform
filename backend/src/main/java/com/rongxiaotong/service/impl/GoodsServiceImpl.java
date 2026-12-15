@@ -7,7 +7,9 @@ import com.rongxiaotong.common.ResultCode;
 import com.rongxiaotong.dto.GoodsDTO;
 import com.rongxiaotong.entity.Goods;
 import com.rongxiaotong.entity.SysUser;
+import com.rongxiaotong.mapper.CartMapper;
 import com.rongxiaotong.mapper.GoodsMapper;
+import com.rongxiaotong.mapper.OrderItemMapper;
 import com.rongxiaotong.mapper.UserMapper;
 import com.rongxiaotong.security.UserContext;
 import com.rongxiaotong.service.GoodsService;
@@ -30,6 +32,12 @@ public class GoodsServiceImpl implements GoodsService {
 
     @Resource
     private UserMapper userMapper;
+
+    @Resource
+    private OrderItemMapper orderItemMapper;
+
+    @Resource
+    private CartMapper cartMapper;
 
     @Override
     public Object goods(GoodsDTO body) {
@@ -158,6 +166,41 @@ public class GoodsServiceImpl implements GoodsService {
             throw new BusinessException(ResultCode.NOT_FOUND, "商品不存在或已下架");
         }
         return detailMap(goods);
+    }
+
+    @Override
+    public Object listMyGoods(Map<String, Object> query) {
+        Long uid = requireLogin();
+        int page = QueryUtil.page(query);
+        int size = QueryUtil.size(query);
+        Integer status = QueryUtil.integer(query, "status", null);
+        int offset = (page - 1) * size;
+        List<Goods> list = goodsMapper.selectPage(null, null, status, uid, "newest", offset, size);
+        long total = goodsMapper.countPage(null, null, status, uid);
+        List<Map<String, Object>> rows = new ArrayList<>();
+        for (Goods goods : list) {
+            rows.add(detailMap(goods));
+        }
+        return PageResult.of(rows, total, page, size);
+    }
+
+    @Override
+    public Object deleteGoods(Long id) {
+        Goods goods = requireOwned(id);
+        boolean ordered = orderItemMapper.selectAll().stream()
+                .anyMatch(item -> item.getGoodsId() != null && item.getGoodsId().equals(id));
+        if (ordered) {
+            throw new BusinessException(ResultCode.CONFLICT, "该商品已产生订单记录，请改为下架而非删除");
+        }
+        cartMapper.selectAll().stream()
+                .filter(c -> c.getGoodsId() != null && c.getGoodsId().equals(id))
+                .forEach(c -> cartMapper.deleteById(c.getCartId()));
+        goodsMapper.deleteById(id);
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("goodsId", id);
+        out.put("name", goods.getName());
+        out.put("message", "商品已删除");
+        return out;
     }
 
     private Object page(Map<String, Object> query, boolean search) {

@@ -148,7 +148,7 @@
             <el-table-column prop="noticeId" label="ID" width="70" />
             <el-table-column prop="title" label="标题" min-width="160" />
             <el-table-column prop="content" label="正文" min-width="220" show-overflow-tooltip />
-            <el-table-column label="状态" width="90"><template #default="s"><el-tag size="small" :type="s.row.status === 1 ? 'success' : 'info'">{{ s.row.status === 1 ? '已发布' : '草稿' }}</el-tag></template></el-table-column>
+            <el-table-column label="状态" width="90"><template #default="s"><el-tag size="small" :type="s.row.status === 1 ? 'success' : s.row.status === 2 ? 'danger' : 'info'">{{ s.row.status === 1 ? '已发布' : s.row.status === 2 ? '已下线' : '草稿' }}</el-tag></template></el-table-column>
             <el-table-column prop="publishTime" label="发布时间" width="180" />
             <el-table-column label="操作" width="140" fixed="right">
               <template #default="s">
@@ -160,6 +160,72 @@
           <el-empty v-if="!rows.length" description="暂无公告" />
           <el-pagination v-if="total > 0" background layout="total, prev, pager, next" :total="total"
             :page-size="pq.size" :current-page="pq.page" style="margin-top:16px;justify-content:flex-end" @current-change="p => loadTab('notice', p)" />
+        </el-tab-pane>
+
+        <!-- 实名审核 -->
+        <el-tab-pane label="实名审核" name="verify">
+          <div class="toolbar">
+            <el-select v-model="verifyFilter.verifyStatus" clearable placeholder="全部认证状态" style="width:150px" @change="loadTab('verify', 1)">
+              <el-option label="待审核" :value="1" /><el-option label="已认证" :value="2" />
+              <el-option label="已驳回" :value="3" /><el-option label="未认证" :value="0" />
+            </el-select>
+            <el-select v-model="verifyFilter.role" clearable placeholder="全部角色" style="width:140px" @change="loadTab('verify', 1)">
+              <el-option label="农户" :value="1" /><el-option label="投资方" :value="2" /><el-option label="合作方" :value="3" />
+            </el-select>
+            <el-button @click="loadTab('verify', 1)">查询</el-button>
+          </div>
+          <el-table :data="rows" size="small">
+            <el-table-column prop="userId" label="ID" width="70" />
+            <el-table-column prop="username" label="账号" width="130" />
+            <el-table-column prop="roleName" label="角色" width="90" />
+            <el-table-column prop="realName" label="姓名" width="120" />
+            <el-table-column prop="phone" label="手机号" width="130" />
+            <el-table-column label="认证状态" width="100">
+              <template #default="s">
+                <el-tag size="small" :type="s.row.verifyStatus === 2 ? 'success' : s.row.verifyStatus === 3 ? 'danger' : s.row.verifyStatus === 1 ? 'warning' : 'info'">
+                  {{ s.row.verifyStatusText }}
+                </el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column label="操作" width="140" fixed="right">
+              <template #default="s">
+                <el-button link type="primary" :disabled="s.row.verifyStatus !== 1" @click="auditVerify(s.row, 2)">通过</el-button>
+                <el-button link type="danger" :disabled="s.row.verifyStatus !== 1" @click="auditVerify(s.row, 3)">驳回</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+          <el-empty v-if="!rows.length" description="暂无符合条件的用户" />
+          <el-pagination v-if="total > 0" background layout="total, prev, pager, next" :total="total"
+            :page-size="pq.size" :current-page="pq.page" style="margin-top:16px;justify-content:flex-end" @current-change="p => loadTab('verify', p)" />
+        </el-tab-pane>
+
+        <!-- 专家管理 -->
+        <el-tab-pane label="专家管理" name="experts">
+          <div class="toolbar">
+            <el-select v-model="expertFilter.status" clearable placeholder="全部状态" style="width:140px" @change="loadTab('experts', 1)">
+              <el-option label="正常" :value="1" /><el-option label="已停用" :value="0" />
+            </el-select>
+            <el-button @click="loadTab('experts', 1)">查询</el-button>
+          </div>
+          <el-table :data="rows" size="small">
+            <el-table-column prop="expertId" label="ID" width="70" />
+            <el-table-column prop="name" label="姓名" width="120" />
+            <el-table-column prop="field" label="领域" min-width="130" />
+            <el-table-column prop="title" label="职称" min-width="120" />
+            <el-table-column prop="answeredCount" label="已答" width="80" />
+            <el-table-column label="状态" width="100">
+              <template #default="s"><el-tag size="small" :type="s.row.status === 1 ? 'success' : 'info'">{{ s.row.statusText }}</el-tag></template>
+            </el-table-column>
+            <el-table-column label="操作" width="110" fixed="right">
+              <template #default="s">
+                <el-button v-if="s.row.status === 1" link type="danger" @click="toggleExpert(s.row, 0)">停用</el-button>
+                <el-button v-else link type="success" @click="toggleExpert(s.row, 1)">启用</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+          <el-empty v-if="!rows.length" description="暂无专家" />
+          <el-pagination v-if="total > 0" background layout="total, prev, pager, next" :total="total"
+            :page-size="pq.size" :current-page="pq.page" style="margin-top:16px;justify-content:flex-end" @current-change="p => loadTab('experts', p)" />
         </el-tab-pane>
 
         <!-- 数据统计 -->
@@ -258,8 +324,9 @@ import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useUserStore } from '../store/user.js'
 import { listAdminUsers, updateUsersStatus, listAdminGoods, updateGoodsTakedown,
-  listAdminFinance, listAdminPartners, updatePartnersAudit } from '../api/modules/admin.js'
-import { listNotice, notice, updateNotice, deleteNotice } from '../api/modules/notice.js'
+  listAdminFinance, listAdminPartners, updatePartnersAudit,
+  listAdminVerify, updateVerifyAudit, listAdminExperts, updateExpertStatus } from '../api/modules/admin.js'
+import { listNotice, listAllNotices, notice, updateNotice, deleteNotice } from '../api/modules/notice.js'
 import { overview, salesStats, credit, riskProfile } from '../api/modules/analytics.js'
 
 const route = useRoute()
@@ -285,6 +352,8 @@ const userFilter = reactive({ role: null, status: null, keyword: '' })
 const goodsFilter = reactive({ status: null, keyword: '' })
 const financeFilter = reactive({ status: null })
 const partnerFilter = reactive({ verifyStatus: null })
+const verifyFilter = reactive({ verifyStatus: null, role: null })
+const expertFilter = reactive({ status: null })
 
 const noticeVisible = ref(false), savingNotice = ref(false)
 const noticeForm = reactive({ noticeId: null, title: '', content: '', status: 1 })
@@ -344,9 +413,42 @@ async function loadPartners(page) {
   rows.value = res.data.list || []; total.value = res.data.total || 0
 }
 
+async function loadVerify(page) {
+  const params = baseParams(page)
+  if (verifyFilter.verifyStatus !== null && verifyFilter.verifyStatus !== '') params.verifyStatus = verifyFilter.verifyStatus
+  if (verifyFilter.role !== null && verifyFilter.role !== '') params.role = verifyFilter.role
+  const res = await listAdminVerify(params)
+  rows.value = res.data.list || []; total.value = res.data.total || 0
+}
+
+async function loadExperts(page) {
+  const params = baseParams(page)
+  if (expertFilter.status !== null && expertFilter.status !== '') params.status = expertFilter.status
+  const res = await listAdminExperts(params)
+  rows.value = res.data.list || []; total.value = res.data.total || 0
+}
+
+async function auditVerify(row, result) {
+  try {
+    await ElMessageBox.confirm(result === 2 ? `确认通过「${row.username}」的实名认证吗？` : `确认驳回「${row.username}」的实名认证吗？`, '提示', { type: 'warning' })
+    const res = await updateVerifyAudit(row.userId, { result })
+    ElMessage.success((res.data && res.data.message) || '已处理')
+    loadTab('verify', pq.page)
+  } catch (e) { /* 取消或统一错误提示 */ }
+}
+
+async function toggleExpert(row, status) {
+  try {
+    await ElMessageBox.confirm(status === 1 ? `确认启用专家「${row.name}」吗？` : `停用后该专家不可被预约与回答，确认停用「${row.name}」吗？`, '提示', { type: 'warning' })
+    const res = await updateExpertStatus(row.expertId, { status })
+    ElMessage.success((res.data && res.data.message) || '已处理')
+    loadTab('experts', pq.page)
+  } catch (e) { /* 取消或统一错误提示 */ }
+}
+
 async function loadNotice(page) {
   const params = baseParams(page)
-  const res = await listNotice(params)
+  const res = await listAllNotices(params)
   rows.value = res.data.list || []; total.value = res.data.total || 0
 }
 
@@ -357,7 +459,8 @@ async function loadSales() {
 
 const loaders = {
   overview: loadOverview, users: loadUsers, goods: loadGoods,
-  finance: loadFinance, partners: loadPartners, notice: loadNotice, stats: loadSales
+  finance: loadFinance, partners: loadPartners, notice: loadNotice, stats: loadSales,
+  verify: loadVerify, experts: loadExperts
 }
 
 async function loadTab(name, page) {

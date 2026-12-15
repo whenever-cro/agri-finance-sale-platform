@@ -12,6 +12,16 @@ export function updateAppointmentConfirm(id, data) {
   return request({ url: `/appointment/${id}/confirm`, method: 'put', data })
 }
 
+/** 预约完成接口 —— PUT /api/appointment/{id}/complete */
+export function completeAppointment(id) {
+  return request({ url: `/appointment/${id}/complete`, method: 'put' })
+}
+
+/** 预约取消接口 —— PUT /api/appointment/{id}/cancel */
+export function cancelAppointment(id) {
+  return request({ url: `/appointment/${id}/cancel`, method: 'put' })
+}
+
 /** 预约记录接口 —— GET /api/appointment */
 export function listAppointment(params) {
   return request({ url: '/appointment', method: 'get', params })

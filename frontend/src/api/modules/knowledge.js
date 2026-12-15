@@ -21,3 +21,18 @@ export function listKnowledge(params) {
 export function getKnowledge(id, params) {
   return request({ url: `/knowledge/${id}`, method: 'get', params })
 }
+
+/** 文章编辑接口 —— PUT /api/knowledge/{id} */
+export function updateKnowledge(id, data) {
+  return request({ url: `/knowledge/${id}`, method: 'put', data })
+}
+
+/** 文章上下架接口 —— PUT /api/knowledge/{id}/status */
+export function updateKnowledgeStatus(id, data) {
+  return request({ url: `/knowledge/${id}/status`, method: 'put', data })
+}
+
+/** 文章删除接口 —— DELETE /api/knowledge/{id} */
+export function deleteKnowledge(id) {
+  return request({ url: `/knowledge/${id}`, method: 'delete' })
+}

@@ -19,11 +19,12 @@
         <el-table-column prop="creditScore" label="信用分" width="100" />
         <el-table-column label="状态" width="110"><template #default="s"><el-tag :type="tagType(s.row.status)">{{ s.row.statusText }}</el-tag></template></el-table-column>
         <el-table-column prop="submitTime" label="提交时间" width="180" />
-        <el-table-column label="操作" width="230" fixed="right">
+        <el-table-column label="操作" width="290" fixed="right">
           <template #default="s">
             <el-button link type="primary" @click="detail(s.row.applyId)">详情</el-button>
             <el-button link type="primary" @click="router.push('/loan/match?applyId=' + s.row.applyId)">匹配</el-button>
             <el-button link type="danger" :disabled="s.row.status >= 3" @click="withdraw(s.row.applyId)">撤回</el-button>
+            <el-button v-if="s.row.status === 4 || s.row.status === 6" link type="success" @click="resubmit(s.row.applyId)">重新提交</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -63,6 +64,41 @@
           </el-timeline-item>
         </el-timeline>
         <el-empty v-else description="暂无审核记录" :image-size="60" />
+
+        <template v-if="repayment">
+          <h4>放款与还款计划</h4>
+          <el-descriptions :column="2" border size="small">
+            <el-descriptions-item label="贷款状态">
+              <el-tag :type="repayment.loanStatus === 3 ? 'success' : repayment.loanStatus === 4 ? 'danger' : 'primary'">
+                {{ repayment.loanStatusText }}
+              </el-tag>
+            </el-descriptions-item>
+            <el-descriptions-item label="放款金额">¥ {{ repayment.loanAmount }}</el-descriptions-item>
+            <el-descriptions-item label="应还总额">¥ {{ repayment.totalRepayment }}</el-descriptions-item>
+            <el-descriptions-item label="已还 / 待还">¥ {{ repayment.paidAmount }} / ¥ {{ repayment.remainingAmount }}</el-descriptions-item>
+          </el-descriptions>
+          <el-table :data="repayment.plans || []" size="small" style="margin-top:10px">
+            <el-table-column prop="periodNo" label="期次" width="70" />
+            <el-table-column prop="dueDate" label="应还日期" width="120" />
+            <el-table-column prop="principal" label="本金" width="110" />
+            <el-table-column prop="interest" label="利息" width="100" />
+            <el-table-column prop="total" label="合计" width="110" />
+            <el-table-column label="状态" width="90">
+              <template #default="s">
+                <el-tag size="small" :type="s.row.repayStatus === 1 ? 'success' : s.row.repayStatus === 2 ? 'danger' : 'warning'">
+                  {{ s.row.repayStatusText }}
+                </el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column prop="repayTime" label="还款时间" width="170" />
+            <el-table-column label="操作" width="100" fixed="right">
+              <template #default="s">
+                <el-button link type="primary" :disabled="s.row.repayStatus === 1 || !canRepay(s.row)"
+                  @click="repay(current.applyId, s.row)">还款</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+        </template>
       </template>
     </el-drawer>
   </div>
@@ -72,13 +108,15 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { listFinanceList, getFinance, updateFinanceWithdraw } from '../api/modules/finance.js'
+import { listFinanceList, getFinance, updateFinanceWithdraw, resubmitFinance } from '../api/modules/finance.js'
+import { getLoanRepayment, repayLoan } from '../api/modules/loan.js'
 import { fileUrl as resolveFileUrl } from '../api/modules/upload.js'
 
 const router = useRouter()
 const query = reactive({ status: null, keyword: '', page: 1, size: 10 })
 const statusText = ['待评估', '待匹配', '待审核', '已通过', '已驳回', '已放款', '已撤回', '已结清']
 const list = ref([]), total = ref(0), loading = ref(false), drawer = ref(false), current = ref(null)
+const repayment = ref(null)
 
 function openFile(url) {
   if (url) window.open(resolveFileUrl(url), '_blank')
@@ -105,8 +143,33 @@ async function detail(id) {
   try {
     const res = await getFinance(id)
     current.value = res.data
+    repayment.value = null
     drawer.value = true
+    if (current.value && current.value.status >= 5) {
+      try {
+        const r = await getLoanRepayment(id)
+        repayment.value = r.data
+      } catch (e) { repayment.value = null }
+    }
   } catch (e) { /* 统一提示 */ }
+}
+
+function canRepay(row) {
+  const plans = (repayment.value && repayment.value.plans) || []
+  const firstUnpaid = plans.find(p => p.repayStatus !== 1)
+  return !!firstUnpaid && firstUnpaid.planId === row.planId
+}
+
+async function repay(applyId, row) {
+  try {
+    await ElMessageBox.confirm(`确认偿还第 ${row.periodNo} 期（¥ ${row.total}）吗？`, '还款确认', { type: 'warning' })
+    const res = await repayLoan(applyId, { planId: row.planId })
+    repayment.value = res.data
+    ElMessage.success((res.data && res.data.message) || '还款成功')
+    const fresh = await getFinance(applyId)
+    current.value = fresh.data
+    load(query.page)
+  } catch (e) { /* 取消或统一提示 */ }
 }
 
 async function withdraw(id) {
@@ -114,6 +177,15 @@ async function withdraw(id) {
     await ElMessageBox.confirm('确定撤回该申请吗？', '提示', { type: 'warning' })
     await updateFinanceWithdraw(id, {})
     ElMessage.success('已撤回')
+    load()
+  } catch (e) { /* 取消或统一提示 */ }
+}
+
+async function resubmit(id) {
+  try {
+    await ElMessageBox.confirm('重新提交后该申请将回到「待评估」状态，确认提交吗？', '提示', { type: 'warning' })
+    const res = await resubmitFinance(id, {})
+    ElMessage.success((res.data && res.data.message) || '申请已重新提交')
     load()
   } catch (e) { /* 取消或统一提示 */ }
 }

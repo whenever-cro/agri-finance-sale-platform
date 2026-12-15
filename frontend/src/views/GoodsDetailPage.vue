@@ -5,7 +5,7 @@
       <template v-if="goods">
         <el-row :gutter="24">
           <el-col :span="10">
-            <el-image v-if="goods.coverUrl" :src="goods.coverUrl" fit="cover" style="width: 100%; height: 300px; border-radius: 8px" />
+            <el-image v-if="goods.coverUrl" :src="goods.coverUrl" fit="contain" class="cover-img" />
             <div v-else class="cover-ph">{{ goods.category || '农产品' }}</div>
           </el-col>
           <el-col :span="14">
@@ -167,6 +167,8 @@ onMounted(load)
 .price { color: #c0392b; font-size: 26px; font-weight: 600; }
 .price span { font-size: 13px; color: #8b978f; font-weight: 400; }
 .cover-ph { height: 300px; display: flex; align-items: center; justify-content: center; background: #e8f1ea; color: #5b8a70; font-size: 22px; border-radius: 8px; }
+.cover-img { width: 100%; height: auto; display: block; border-radius: 8px; overflow: hidden; background: #f7faf8; }
+.cover-img :deep(img) { width: 100%; height: auto; object-fit: contain; display: block; }
 .buy-box { margin-top: 16px; padding: 14px 16px; background: #f7faf8; border: 1px solid #e3ede7; border-radius: 8px; }
 .buy-line { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .buy-label { font-size: 14px; color: #3c4a43; }

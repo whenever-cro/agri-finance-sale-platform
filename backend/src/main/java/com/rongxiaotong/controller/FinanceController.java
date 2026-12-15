@@ -58,4 +58,12 @@ public class FinanceController {
     public Result<Object> updateFinanceWithdraw(@PathVariable("id") Long id, @RequestBody(required = false) Map<String, Object> body) {
         return Result.ok(financeService.updateFinanceWithdraw(id, body));
     }
+
+    /**
+     * 驳回 / 撤回后重新提交 —— POST /api/finance/{id}/resubmit（可同时修改金额、用途、期限与还款来源）
+     */
+    @PostMapping("/api/finance/{id}/resubmit")
+    public Result<Object> resubmit(@PathVariable("id") Long id, @RequestBody(required = false) Map<String, Object> body) {
+        return Result.ok(financeService.resubmit(id, body));
+    }
 }
