@@ -9,8 +9,8 @@
       </template>
 
       <el-alert v-if="!canPublish" type="warning" :closable="false" show-icon style="margin-bottom:16px"
-        title="当前账号无发布权限"
-        description="采购需求发布接口仅允许合作方（角色 3）或管理员（角色 9）调用。" />
+        :title="'当前账号（' + roleLabel + '）无发布采购需求权限'"
+        description="发布采购需求仅限合作方或管理员：请退出后用 partner01（合作方）或 admin01（管理员）登录后再试。" />
 
       <el-form ref="formRef" :model="form" :rules="rules" label-width="120px" style="max-width:640px">
         <el-form-item label="采购品类" prop="category">
@@ -36,7 +36,7 @@
           <el-input v-model="form.description" type="textarea" :rows="4" placeholder="品质要求、交付方式、结算方式等" />
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" :loading="submitting" :disabled="!canPublish" @click="submit">发布需求</el-button>
+          <el-button type="primary" :loading="submitting" @click="submit">发布需求</el-button>
           <el-button @click="reset">重置</el-button>
         </el-form-item>
       </el-form>
@@ -54,20 +54,39 @@ import { purchase } from '../api/modules/purchase.js'
 const router = useRouter()
 const store = useUserStore()
 const canPublish = computed(() => store.role === 3 || store.role === 9)
+const roleMap = { 1: '农户', 2: '投资方', 3: '合作方', 9: '管理员' }
+const roleLabel = computed(() => roleMap[store.role] || '未登录')
 
 const formRef = ref()
 const submitting = ref(false)
 const empty = () => ({ category: '', quantity: 0, unit: '', price: 0, region: '', deadline: '', description: '' })
 const form = reactive(empty())
+const validateQuantity = (rule, value, callback) => {
+  if (value === null || value === undefined || Number(value) <= 0) {
+    callback(new Error('采购数量必须大于 0'))
+  } else {
+    callback()
+  }
+}
 const rules = {
   category: [{ required: true, message: '请输入采购品类', trigger: 'blur' }],
-  quantity: [{ required: true, message: '请输入采购数量', trigger: 'blur' }]
+  quantity: [
+    { required: true, message: '请输入采购数量', trigger: 'blur' },
+    { validator: validateQuantity, trigger: 'blur' }
+  ]
 }
 
 async function submit() {
+  if (!canPublish.value) {
+    ElMessage.warning('当前账号（' + roleLabel.value + '）无发布采购需求权限，请改用合作方 partner01 或管理员 admin01 登录')
+    return
+  }
   try {
     await formRef.value.validate()
-  } catch (e) { return }
+  } catch (e) {
+    ElMessage.warning('请先填写采购品类，且采购数量需大于 0')
+    return
+  }
   submitting.value = true
   try {
     const data = {

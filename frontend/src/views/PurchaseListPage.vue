@@ -166,7 +166,7 @@ async function adopt(row) {
 }
 
 function canClose(row) {
-  return userStore.role === 9 || row.buyerId === userStore.userId
+  return store.role === 9 || row.buyerId === store.userId
 }
 
 async function close(row) {
